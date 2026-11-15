@@ -2,5 +2,5 @@
 numpy==2.4.6
 scipy==1.17.1
 numba==0.68.0
-matplotlib==3.11.2
+matplotlib==3.11.2   # 3.11.1 gives pixel-identical figures
 # NCVD toolbox 1.1.2 (doi:10.5281/zenodo.24046838), needed by the second-release scripts; install it or set NCVD_PATH

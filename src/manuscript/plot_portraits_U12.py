@@ -1,5 +1,5 @@
 """Phase portraits (orbits re-integrated from the stored end states with the study engine, 256 samples per period) and stroboscopic sections at three large amplitudes (full model, U12a, MD12),
-from the stored rest-history census records (no integration). Column choice: two amplitudes where
+from the stored rest-history census records; the strobe points are the stored ones, and only the plotted orbit lines are re-integrated from the stored end states. Column choice: two amplitudes where
 the full model is periodic and the two reduced models disagree, and one where U12a fails."""
 import os, sys, json, pickle
 from pathlib import Path
@@ -28,8 +28,12 @@ for c, j in enumerate(COLS):
     for r, (u, lab, col) in enumerate(ROWS):
         ax = axs[r, c]; R = rec(u, j); per = int(R['type'][1:]) if R['type'].startswith('P') else 12; ox, ov = orbit(u, R, j, per); S = np.asarray(R['strobe_states'], float)
         types[(u, j)] = R['type']
-        if u != 'FULL': ax.plot(Fs[:, 28], Fs[:, 68], '.', ms=1.2, color='0.75', zorder=1)
-        ax.plot(ox, ov, '-', lw=.4 if per == 12 else .7, color=col, alpha=.5 if per == 12 else .8, zorder=2)
+        if u != 'FULL':
+            if F['type'].startswith('P'):  # few points: hollow gray circles on top, so neither section hides the other
+                ax.plot(Fs[:, 28], Fs[:, 68], 'o', ms=6, mfc='none', mec='0.4', mew=.9, zorder=4)
+            else:
+                ax.plot(Fs[:, 28], Fs[:, 68], '.', ms=1.4, color='0.45', zorder=2.5)
+        ax.plot(ox, ov, '-', lw=.4, color=col, alpha=(.45 if j == 44 else .65) if u == 'U12a' else .5, zorder=2)  # one style for every orbit; lighter in the P3 panel so its strobe points stand out
         ax.plot(S[:, 28], S[:, 68], '.', ms=1.6 if R['type'] in ('CH', 'QP', 'UND') else 5, color=col, zorder=3)
         ax.text(.97, .04, R['type'].replace('CH', 'chaotic'), transform=ax.transAxes, ha='right', va='bottom', fontsize=7, bbox=dict(fc='white', ec='none', pad=1))
         if r == 0: ax.set_title(f'$A={G[j]:.0f}$', fontsize=8)

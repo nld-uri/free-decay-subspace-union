@@ -25,8 +25,8 @@ proper orthogonal decomposition (POD12). The union basis reaches record agreemen
 | `src/engine/` | the frozen census and continuation engine: Galerkin models, settle-and-classify census, pseudo-arclength continuation, seed addenda, event audit (`code/`) and its numerical core (`vendor/`, numba) |
 | `src/census/` | census runners: rest-start ladder (`run_ladder.py`), second-release variants (`run_variants.py`), five-history P = 12 census (`run_census12.py`) |
 | `src/continuation/` | continuation and event audit of the four P = 12 models (`drive12.py`) and event and coverage scoring (`score_events12.py`) |
-| `src/scoring/` | census scoring with the protocol's rules (`score_census12.py`, `score_ladder.py`, `score_variants.py`) |
-| `src/manuscript/` | figures (`plot_figures_U12.py`, `plot_portraits_U12.py`) and the LaTeX macros and tables of every quoted number (`export_results_U12.py`, `export_events_U12.py`) |
+| `src/scoring/` | census scoring with the protocol's rules (`score_census12.py`, `score_ladder.py`, `score_variants.py`) and optional diagnostics (`review_checks.py`: pairwise versus collective dependence in the union spectrum, nesting of the ladder bases, types of spurious records, velocity projection residuals) |
+| `src/manuscript/` | figures (`plot_figures_U12.py`, `plot_portraits_U12.py`), the strobe-offset check of the portrait figure (`portrait_strobe_check.py`), and the LaTeX macros and tables of every quoted number (`export_results_U12.py`, `export_events_U12.py`) |
 | `tools/` | `check_reproduction.py` (quick check), `verify_manifest.py` (data checksums) |
 | `data/` | small stored inputs and results, in git; the large records are unpacked here from the Zenodo tarball |
 
@@ -34,7 +34,7 @@ proper orthogonal decomposition (POD12). The union basis reaches record agreemen
 
 Git holds the small files: the identified shapes and candidate diagnostics, the accepted free-decay record (`freedecay/rin_S5.npz`), the
 second release (`release_s0.03162.npz`), all bases, the protocol with its SHA-256 and addenda, the basis-rule declaration, and every scored result
-(`*_scores.json`, `second_release*.json`). The Zenodo record (10.5281/zenodo.24237520) adds `data.tar.gz`, which holds the census, continuation and
+(`*_scores.json`, `second_release*.json`, `review_checks.json`). The Zenodo record (10.5281/zenodo.24237520) adds `data.tar.gz`, which holds the census, continuation and
 event-audit records of the full model and the four P = 12 models (`study/results/`), the ladder and variant rest-start records
 (`ladder_rest/`, `variant_rest/`), and the full-model census and continuation used for release energy and continuation seeds
 (`freedecay/census_scored_amp.pkl`, `freedecay/cont_scored_amp.pkl`). Unpack it in the repository root:
@@ -62,8 +62,9 @@ single-process wall times measured on a 10-core Apple laptop; census and continu
 | second release | `python src/identification/second_release.py`, `second_release_spans.py`, `build_variants.py` | 5 s each |
 | census scoring | `python src/scoring/score_census12.py`, `score_ladder.py`, `score_variants.py` | 1-5 s each |
 | event scoring | `python src/continuation/score_events12.py` | 2 s |
-| macros, tables | `python src/manuscript/export_results_U12.py`, `export_events_U12.py` | < 1 s each |
-| figures | `python src/manuscript/plot_portraits_U12.py` then `plot_figures_U12.py` | 30 s each |
+| macros, tables | `python src/manuscript/export_results_U12.py`, `export_events_U12.py` (after the figure step, which writes `portraits_types.json`) | 1 s each |
+| figures | `python src/manuscript/plot_portraits_U12.py`, then `portrait_strobe_check.py` (writes `portraits_macros.tex`), then `plot_figures_U12.py` | 10-30 s, 1 s, 10-30 s |
+| diagnostics (optional) | `python src/scoring/review_checks.py` | 1 s |
 | ladder census | `python src/census/run_ladder.py --workers 3` | 1.1 CPU-h (816 records) |
 | variant census | `python src/census/run_variants.py --workers 3` | 2.6 CPU-h (306 records) |
 | P = 12 census | `python src/census/run_census12.py` | 2.5 CPU-h (1020 records, 3 workers) |
