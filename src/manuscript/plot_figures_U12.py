@@ -51,8 +51,8 @@ a.annotate(r'$k_2x_{29}^2+k_3x_{29}^3$ at mass 29', xy=(29, -.15), xytext=(32, -
 a.set_xlim(-1.2, 42.2); a.set_ylim(-1.45, 1.25); a.axis('off')
 boxes = [(.00, .55, .27, .30, 'Full-model census\nselects modes 1, 3, 4, 5\nand release energy'),
          (.365, .55, .27, .30, 'One simulated\nfree decay\n16 windows, CVD'),
-         (.73, .55, .27, .30, 'Per-resonance SVD\n$S_m$, cutoff $10^{-3}$'),
-         (.73, .04, .27, .32, 'SVD of $[\\,U_1\\ U_3\\ U_4\\ U_5]$\nangle tolerance\n$P=12$'),
+         (.73, .55, .27, .30, 'Per-resonance SVD\n$\\boldsymbol{S}_m$, cutoff $10^{-3}$'),
+         (.73, .04, .27, .32, 'SVD of $[\\,\\boldsymbol{U}_1\\ \\boldsymbol{U}_3\\ \\boldsymbol{U}_4\\ \\boldsymbol{U}_5]$\nnear-dependence\ntolerance $10^{-6}$: $P=12$'),
          (.365, .04, .27, .32, 'Galerkin model\nexact projected force'),
          (.00, .04, .27, .32, 'Forced census\nat $P=12$ against\nMT, MD, POD')]
 for x, y, w, h, t in boxes:
@@ -149,12 +149,12 @@ for r in rel:
     axs[0].semilogy(np.arange(1, len(s) + 1), s, marker=m, ms=3, lw=.8, ls=ls, color=c, label=f"{t}: $P={r['P']}$")
     a = np.sort(np.array(r['angles_to_U12a_deg']))
     if r['P'] < 12:
-        axs[1].semilogy(np.arange(1, len(a) + 1), np.maximum(a, 1e-14), marker=m, ms=3, lw=.8, ls=ls, color=c, label=t)
+        axs[1].semilogy(np.arange(1, len(a) + 1), np.maximum(a, 1e-6), marker=m, ms=3, lw=.8, ls=ls, color=c, label=t)
     elif r['P'] > 12:
         axs[1].semilogy([12], [np.degrees(np.arcsin(r['U12a_outside']))], marker=m, ms=5, ls='none', color=c, label='24 windows: contains U12a')
 axs[0].axhline(1e-6, c='0.35', ls='--', lw=.8); axs[0].set_xticks([1, 4, 8, 12, 15]); axs[0].set_ylim(1e-17, 5); axs[0].set_xlabel('Index $j$'); axs[0].set_ylabel(r'$\widehat\sigma_j$')
 axs[0].legend(fontsize=6, frameon=False, loc='lower left'); axs[0].set_title('Union spectra', loc='left')
-axs[1].set_xlabel('Principal angle index'); axs[1].set_ylabel('Angle to U12a (deg)'); axs[1].set_ylim(1e-14, 1e5); axs[1].set_xlim(.5, 12.7)
+axs[1].set_xlabel('Principal angle index'); axs[1].set_ylabel('Angle to U12a (deg)'); axs[1].set_ylim(5e-7, 90); axs[1].set_xlim(.5, 12.7)
 axs[1].set_xticks(range(1, 13, 2)); axs[1].legend(fontsize=6, frameon=False, loc='upper left'); axs[1].set_title('Nesting in U12a', loc='left')
 for ax in axs: ax.grid(alpha=.15)
 finish(fig, 'second_release')

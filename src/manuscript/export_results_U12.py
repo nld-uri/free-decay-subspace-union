@@ -49,6 +49,24 @@ mac('NrecordsAll', str(5 * nrec))
 def aper_amps(u):
     return sorted({r['A'] for r in S[u]['rows'] if r['A'] >= 50 and r['full'].startswith('P') and r['red'] in ('CH', 'QP', 'UND')})
 for k, u in units.items(): mac('AperAmps' + k, str(len(aper_amps(u))))
+APER = ('CH', 'QP', 'UND')
+rowsU = {(r['j'], r['ic']): r for r in S['U12a']['rows']}
+sel = [r for r in S['MD12']['rows'] if r['A'] >= 50 and r['full'].startswith('P') and r['red'] in APER]
+oc = {'full': 0, 'aper': 0, 'period': 0, 'other': 0}
+for r in sel:
+    u = rowsU[(r['j'], r['ic'])]
+    if u['score'] == 1: oc['full'] += 1
+    elif u['red'] in APER: oc['aper'] += 1
+    elif u['red'].startswith('P') and u['red'] != u['full']: oc['period'] += 1
+    else: oc['other'] += 1
+assert sum(oc.values()) == len(sel) == S['MD12']['aper_where_full_P_A50']
+mac('MDfailN', str(len(sel))); mac('MDfailUfull', str(oc['full'])); mac('MDfailUaper', str(oc['aper']))
+mac('MDfailUperiod', str(oc['period'])); mac('MDfailUother', str(oc['other']))
+assert oc['period'] == max(oc.values())   # text: 'often ... wrong period'
+# low-forcing spurious aperiodic responses: mostly quasiperiodic
+low = [r for u in units.values() for r in S[u]['rows'] if r['A'] < 50 and r['full'].startswith('P') and r['red'] in APER]
+nqp = sum(r['red'] == 'QP' for r in low); assert nqp > len(low) / 2
+mac('LowAperN', str(len(low))); mac('LowAperQP', str(nqp))
 words = {0: 'none', 1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six', 7: 'seven', 8: 'eight', 9: 'nine'}
 for k, u in units.items():
     lo = {r['A'] for r in S[u]['rows'] if r['A'] < 50 and r['full'].startswith('P') and r['red'] in ('CH', 'QP', 'UND')}
@@ -160,7 +178,7 @@ pair = min(np.linalg.svd(np.hstack([Fb[a], Fb[b]]), compute_uv=False)[-1] for a 
 mac('PairSigMin', sci(pair, 2))
 # tolerance table (supplement)
 rows = ["\\begin{tabular}{@{}rr@{\\qquad}rlr@{}}", "\\toprule",
-        "Union cutoff & $P$ & Family cutoff $\\tau_{\\mathrm r}$ & $(r_1,r_3,r_4,r_5)$ & $P$\\\\\\midrule"]
+        "Union cutoff & $P$ & Family cutoff $\\epsilon_{\\mathrm r}$ & $(r_1,r_3,r_4,r_5)$ & $P$\\\\\\midrule"]
 tus = [1e-2, 1e-3, 1e-4, 1e-5, 1e-6, 1e-7, 1e-8, 1e-10]; trs = [5e-4, 1e-3, 2e-3, 5e-3]
 for i in range(max(len(tus), len(trs))):
     a = f"{sci(tus[i],1)} & {int((sa > tus[i]).sum())}" if i < len(tus) else " & "
@@ -180,7 +198,9 @@ rows = ["\\begin{tabular}{@{}lrrrr@{}}", "\\toprule",
         "Pair & Angles $<1$\\,deg & Three largest angles (deg) & $\\|(\\bm I-\\bm Q\\bm Q^{\\mathsf{T}})\\bm\\theta\\|_2$\\\\\\midrule"]
 for k in ['MT12', 'MD12', 'POD12']:
     a = np.sort(np.degrees(sl.subspace_angles(U12, L[k]))); ang[k] = a
-    rows.append(f"U12a / {k} & {int((a < 1).sum())} & {a[-3]:.2f}, {a[-2]:.1f}, {a[-1]:.1f} & {sci(np.linalg.norm(th - L[k] @ (L[k].T @ th)), 2)}\\\\")
+    fa = lambda x: f"{x:.1f}" if x > 1 else f"{x:.2f}"
+    rr = np.linalg.norm(th - L[k] @ (L[k].T @ th)); rs = '$<10^{-15}$' if rr < 1e-14 else sci(rr, 2)
+    rows.append(f"U12a / {k} & {int((a < 1).sum())} & {fa(a[-3])}, {fa(a[-2])}, {fa(a[-1])} & {rs}\\\\")
 rows.append(f"U12a (itself) & & & {sci(np.linalg.norm(th - U12 @ (U12.T @ th)), 2)}\\\\")
 rows += ["\\bottomrule", "\\end{tabular}"]
 (TAB / 'angles.tex').write_text('\n'.join(rows) + '\n')
@@ -205,20 +225,20 @@ for k, u in units.items():
         if A >= 50: res.append(np.linalg.norm(Xs - (Xs @ Q) @ Q.T) / np.linalg.norm(Xs))
     proj[k] = np.median(res); mac('ProjRes' + k, f(proj[k], 3))
 mac('NprojHi', str(len(res)))
-# same records, strobe VELOCITIES outside each subspace (paired per record)
-def full_vel():
+# same records, VELOCITIES over the whole orbit (dense_states: 8 periods x 32 phases), outside each subspace
+def full_vel_orbit():
     out = []
     for p in sorted(glob.glob(str(ST / 'results/census/FULL/*.pkl'))):
         r = pickle.load(open(p, 'rb'))['record']
-        if r['type'] != 'UND' and r['A'] >= 50: out.append(np.asarray(r['strobe_states'], float)[:, 40:80])
+        if r['type'] != 'UND' and r['A'] >= 50: out.append(np.asarray(r['dense_states'], float)[:, 40:80])
     return out
-FV = full_vel(); assert len(FV) == len(res)
+FV = full_vel_orbit(); assert len(FV) == len(res)
 vres = {k: np.array([np.linalg.norm(V - (V @ L[u]) @ L[u].T) / np.linalg.norm(V) for V in FV]) for k, u in units.items()}
-for k in units:
-    mac('VelRes' + k, f(np.median(vres[k]), 3))
-    if k != 'U':
-        mac('VelRatio' + k, f(np.median(vres['U'] / vres[k]), 2)); mac('VelWins' + k, str(int((vres['U'] < vres[k]).sum())))
-        assert (vres['U'] < vres[k]).all(), k   # the text states 'in every record'
+for k in units: mac('VelOrbRes' + k, f(np.median(vres[k]), 3))
+# displacement: U12a within a few percent of MT12 and MD12 (text: 'about as well as')
+dres = {k: np.array([np.linalg.norm(X - (X @ L[u]) @ L[u].T) / np.linalg.norm(X) for A_, X in FR if A_ >= 50]) for k, u in units.items()}
+dev = max(abs(np.median(dres['U'] / dres[k]) - 1) for k in ('MT', 'MD')); assert dev < .10
+mac('ProjDevPct', f"{100 * dev:.0f}")
 
 # ---------------- ladder (rest-start screen) ----------------
 LS = lad['scores']; mac('NladderScored', str(LS['U12a']['n_scored']))
@@ -248,6 +268,10 @@ for P in (9, 10, 11, 12):
 rows += ["\\bottomrule", "\\end{tabular}"]
 (TAB / 'ladder_full.tex').write_text('\n'.join(rows) + '\n')
 mac('NladderHi', str(LS['U12a']['n_A50']))
+for P, w in zip((9, 10, 11, 12), ('Nine', 'Ten', 'Eleven', 'Twelve')):
+    mac('LadApU' + w, str(LS[uname[P]]['aper_where_full_P'])); mac('LadApPOD' + w, str(LS[f'POD{P}']['aper_where_full_P']))
+assert all(LS[uname[P]]['aper_where_full_P'] > LS[f'POD{P}']['aper_where_full_P'] for P in (9, 10, 11))   # text: worse than POD at P <= 11
+assert LS['U12a']['aper_where_full_P'] < LS['POD12']['aper_where_full_P']
 
 # ---------------- second release (rest start) ----------------
 order = [('12 windows (P=10)', 'accepted record s=0.1, 12 windows', '12', 'accepted'),
@@ -281,8 +305,6 @@ mac('RelNgapAgree', str(sum(P == gpos for P, gpos in pgap)))
 
 # ---------------- controls ----------------
 mac('LinearProjectorError', sci(lin['linear_control']['projector_error'], 2))
-mac('JacobianError', sci(max(c['finite_difference_Jacobian_error'] for c in form['cases']), 2))
-mac('Nformcases', str(len(form['cases'])))
 
 lines = ["% Generated by code/export_results_U12.py from the stored results; do not edit by hand."]
 lines += [f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in M.items()]

@@ -10,7 +10,7 @@ Reduced models of forced nonlinear structures can invent chaos the full structur
 forcing amplitude grows, the motion visits directions that the reduced model lacks, and a single simulated free decay already records
 those directions. The difficulty is that the shape families identified along the decay, one family per resonance, overlap heavily, so
 stacking them counts the same direction many times. Stacked orthonormal bases form a sum of projectors, so one singular value
-decomposition merges them through an angle test. The result is a 12-dimensional union basis, U12a. A five-history forced census of a 40-mass chain with one
+decomposition merges them through a singular-value tolerance. The result is a 12-dimensional union basis, U12a. A five-history forced census of a 40-mass chain with one
 grounded quadratic-cubic spring compares it with three bases of the same dimension: modal truncation (MT12), modal derivatives (MD12) and
 proper orthogonal decomposition (POD12). The union basis reaches record agreement tau = 0.8117 with the full model, against 0.5040,
 0.6984 and 0.6275 for the three comparison bases. It also gives 9 spurious aperiodic records (full model periodic, A >= 50), against 32, 38 and 23. On the period-one orbits it shares with the full model, U12a is as accurate as MT12 and MD12
@@ -21,12 +21,12 @@ proper orthogonal decomposition (POD12). The union basis reaches record agreemen
 | path | contents |
 |---|---|
 | `src/paths.py` | the only place data and output locations are set (`DATA_ROOT`, `OUTPUT_ROOT`, `STUDY_ROOT`, `NCVD_PATH`) |
-| `src/identification/` | basis construction from the accepted free decay (`build_ladder.py`: U9b-U12a and same-dimension MT/MD/POD; `angle_union.py`, `build_bundle.py`: alternative merges), the second-release stability check (`second_release.py`, `second_release_spans.py`, `build_variants.py`), the windowed CVD tracker (`sm_basis.py`) and the free-decay release of the chain (`s5_release.py`) |
+| `src/identification/` | basis construction from the accepted free decay (`build_ladder.py`: U9b-U12a and same-dimension MT/MD/POD; `angle_union.py`, `build_bundle.py`: alternative merges), the second-release stability check (`second_release.py`, `second_release_spans.py`, `build_variants.py`), the windowed CVD tracker (`sm_basis.py`) and the free-decay release of the chain (`s5_release.py`), and the linear limiting control (`limiting_controls.py` with `stable_union.py`) |
 | `src/engine/` | the frozen census and continuation engine: Galerkin models, settle-and-classify census, pseudo-arclength continuation, seed addenda, event audit (`code/`) and its numerical core (`vendor/`, numba) |
 | `src/census/` | census runners: rest-start ladder (`run_ladder.py`), second-release variants (`run_variants.py`), five-history P = 12 census (`run_census12.py`) |
 | `src/continuation/` | continuation and event audit of the four P = 12 models (`drive12.py`) and event and coverage scoring (`score_events12.py`) |
 | `src/scoring/` | census scoring with the protocol's rules (`score_census12.py`, `score_ladder.py`, `score_variants.py`) and optional diagnostics (`review_checks.py`: pairwise versus collective dependence in the union spectrum, nesting of the ladder bases, types of spurious records, velocity projection residuals) |
-| `src/manuscript/` | figures (`plot_figures_U12.py`, `plot_portraits_U12.py`), the strobe-offset check of the portrait figure (`portrait_strobe_check.py`), and the LaTeX macros and tables of every quoted number (`export_results_U12.py`, `export_events_U12.py`) |
+| `src/manuscript/` | figures (`plot_figures_U12.py`, `plot_portraits_U12.py`), the strobe-offset check of the portrait figure (`portrait_strobe_check.py`), the analytic-versus-finite-difference Jacobian check of the engine (`check_jacobian_P12.py`), and the LaTeX macros and tables of every quoted number (`export_results_U12.py`, `export_events_U12.py`) |
 | `tools/` | `check_reproduction.py` (quick check), `verify_manifest.py` (data checksums) |
 | `data/` | small stored inputs and results, in git; the large records are unpacked here from the Zenodo tarball |
 
@@ -64,11 +64,15 @@ single-process wall times measured on a 10-core Apple laptop; census and continu
 | event scoring | `python src/continuation/score_events12.py` | 2 s |
 | macros, tables | `python src/manuscript/export_results_U12.py`, `export_events_U12.py` (after the figure step, which writes `portraits_types.json`) | 1 s each |
 | figures | `python src/manuscript/plot_portraits_U12.py`, then `portrait_strobe_check.py` (writes `portraits_macros.tex`), then `plot_figures_U12.py` | 10-30 s, 1 s, 10-30 s |
+| Jacobian check | `python src/manuscript/check_jacobian_P12.py` (any time after the data are in place; writes `jacobian_macros.tex`) | about 1 min |
+| linear control | `python src/identification/limiting_controls.py` (needs NCVD) | 1 s |
 | diagnostics (optional) | `python src/scoring/review_checks.py` | 1 s |
 | ladder census | `python src/census/run_ladder.py --workers 3` | 1.1 CPU-h (816 records) |
 | variant census | `python src/census/run_variants.py --workers 3` | 2.6 CPU-h (306 records) |
 | P = 12 census | `python src/census/run_census12.py` | 2.5 CPU-h (1020 records, 3 workers) |
 | continuation, audit | `STUDY_ROOT=<work copy> python src/continuation/drive12.py` | 5.6 h wall on 4 workers (MD12 dominates; U12a 36 min, MT12 and POD12 10 min) |
+
+`plot_portraits_U12.py` and `portrait_strobe_check.py` re-integrate short orbit segments (a few forcing periods) from stored end states; `check_jacobian_P12.py` integrates one forcing period per state for the monodromy comparison. Every other figure and macro script reads stored results only.
 
 The quick check rebuilds every ladder basis (projector difference to the stored bases: 0) and rescores the stored five-history census,
 reproducing tau = 0.8117, 0.6984, 0.6275, 0.5040 for U12a, MD12, POD12, MT12. The census and continuation scripts resume from records

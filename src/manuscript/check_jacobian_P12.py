@@ -1,0 +1,80 @@
+"""Jacobian check for the manuscript (supplement Sect. 2): analytic vs finite-difference Jacobians of the study engine for the full model and the four
+P = 12 projected models (bases from ladder_bases.npz). Three levels:
+ (1) nonlinear-force Jacobian jac_nl vs central differences of the engine force fnl and of the physical
+     projected force (transpose of Phi) g f(g . Phi q) (as in the study's check_formulation.py, same seed and scales);
+ (2) the state-space Jacobian embedded in the integrator's variational right-hand side (_deriv, ntan>0)
+     vs central differences of the right-hand side, dense kernel and (full model) the sparse kernel;
+ (3) the monodromy matrix from the tangent integration vs central differences of the one-period map.
+Errors: rel = ||J_fd - J||_F/||J||_F; norm1 = ||J_fd - J||_F/max(1,||J||_F) (the study's convention)."""
+import os, sys, json, os.path as op
+import numpy as np
+sys.path.insert(0, op.dirname(op.abspath(__file__)))
+import time
+while os.getloadavg()[0] >= 12: time.sleep(20)
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1])); import paths as PT
+OUT = PT.out('manuscript', 'figures'); ROOT = OUT.parent   # outputs: OUTPUT_ROOT/manuscript
+BUN = PT.DATA; SH = PT.STUDY; sys.path.insert(0, str(PT.ENGINE_CODE)); sys.path.insert(0, str(PT.ENGINE_VENDOR))
+import engine as E; gc = E.gc; GRID = E.GRID; import gatecore as gcd; import gatecore_sparse as gcs
+L = np.load(BUN/'ladder_bases.npz')
+full, _ = E.model('FULL')
+models = {'FULL': (full, np.eye(40))}
+for u in ['U12a', 'MT12', 'MD12', 'POD12']:
+    r = gc.galerkin_rom(full, L[u]); models[u] = (r, r.Phi)
+
+def errs(Jfd, J):
+    d = np.linalg.norm(Jfd - J); n = np.linalg.norm(J); return dict(rel=float(d/max(n, 1e-300)), norm1=float(d/max(1., n)), normJ=float(n))
+
+def state_jac_from_deriv(mod, sysm, t, z, A, Om):
+    n = sysm.n; N = 2*n; zz = np.concatenate([z, np.eye(N).T.ravel()]); out = np.zeros(N + N*N)
+    mod._deriv(float(t), zz, N, *sysm.pack(A, Om), out); return out[N:].reshape(N, N).T
+
+def rhs(mod, sysm, t, z, A, Om):
+    out = np.zeros(2*sysm.n); mod._deriv(float(t), np.asarray(z, float), 0, *sysm.pack(A, Om), out); return out
+
+def fd(fun, z, h_rel=1e-6):
+    N = z.size; J = np.empty((fun(z).size, N))
+    for j in range(N):
+        h = h_rel*max(1., abs(z[j])); dz = np.zeros(N); dz[j] = h; J[:, j] = (fun(z+dz) - fun(z-dz))/(2*h)
+    return J
+
+res = {}
+rng = np.random.default_rng(841317)
+for u, (s, Q) in models.items():
+    n = s.n; rows = []
+    for scale in [.01, 1., 10.]:
+        q = scale*rng.normal(size=n); v = scale*rng.normal(size=n)
+        Jfd1 = fd(lambda y: s.fnl(y), q)
+        def phys(y): x = Q@y; return Q[28]*(.4*x[28]**2 + x[28]**3)
+        Jfd2 = fd(phys, q)
+        z = np.r_[q, v]; t = 0.37; A = 300.; Om = E.OM
+        kern = [('dense', gcd)] + ([('sparse', gcs)] if n == 40 else [])
+        st = {}
+        for name, mod in kern:
+            Jd = state_jac_from_deriv(mod, s, t, z, A, Om); Jf = fd(lambda zz: rhs(mod, s, t, zz, A, Om), z); st[name] = errs(Jf, Jd)
+        rows.append(dict(scale=scale, nl_vs_engine_fnl=errs(Jfd1, s.jac_nl(q)), nl_vs_physical=errs(Jfd2, s.jac_nl(q)), state=st))
+    # census-relevant states: stored end states of rest records at A = 445 and 1748
+    real = []
+    import pickle
+    for j in (43, 50):
+        path = (SH/'results/census'/u/f'rest_{j}.pkl'); r = pickle.load(open(path, 'rb'))['record']
+        z = np.asarray(r['z_end_red'] if u != 'FULL' else r['z_end'], float); q = z[:n]
+        kern = [('dense', gcd)] + ([('sparse', gcs)] if n == 40 else [])
+        st = {name: errs(fd(lambda zz: rhs(mod, s, 0., zz, GRID[j], E.OM), z), state_jac_from_deriv(mod, s, 0., z, GRID[j], E.OM)) for name, mod in kern}
+        # monodromy check (one forcing period, engine flow map, continuation tolerances)
+        z1, M, info = gc.flow_map(s, z, GRID[j], E.OM, 1, True, 1e-11, 1e-13)
+        Mfd = fd(lambda zz: gc.flow_map(s, zz, GRID[j], E.OM, 1, False, 1e-12, 1e-14)[0], z, 1e-6)
+        real.append(dict(j=j, A=GRID[j], nl_vs_engine_fnl=errs(fd(lambda y: s.fnl(y), q), s.jac_nl(q)), state=st, monodromy=errs(Mfd, M)))
+    res[u] = dict(random_states=rows, census_states=real,
+                  max_nl_norm1=max(r['nl_vs_physical']['norm1'] for r in rows), max_nl_rel=max(max(r['nl_vs_physical']['rel'], r['nl_vs_engine_fnl']['rel']) for r in rows + [dict(nl_vs_physical=x['nl_vs_engine_fnl'], nl_vs_engine_fnl=x['nl_vs_engine_fnl']) for x in real]),
+                  max_state_rel=max(v['rel'] for r in rows + real for v in r['state'].values()),
+                  max_monodromy_rel=max(x['monodromy']['rel'] for x in real))
+    print(u, {k: f"{v:.2e}" for k, v in res[u].items() if k.startswith('max')}, flush=True)
+json.dump(res, open(OUT/'jacobian_check_P12.json', 'w'), indent=1)
+nstates = sum(len(r['random_states']) for r in res.values())
+mx = max(r['max_nl_norm1'] for r in res.values())
+m, e = f"{mx:.1e}".split('e')
+(ROOT/'jacobian_macros.tex').write_text('% generated by code/check_jacobian_P12.py\n'
+    + f'\\newcommand{{\\JacobianStates}}{{{nstates}}}\n'
+    + f'\\newcommand{{\\JacobianNormErr}}{{\\ensuremath{{{m}\\times10^{{{int(e)}}}}}}}\n')
+print('states', nstates, 'max norm1', mx)
