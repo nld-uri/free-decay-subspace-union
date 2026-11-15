@@ -64,8 +64,8 @@ single-process wall times measured on a 10-core Apple laptop; census and continu
 | event scoring | `python src/continuation/score_events12.py` | 2 s |
 | macros, tables | `python src/manuscript/export_results_U12.py`, `export_events_U12.py` (after the figure step, which writes `portraits_types.json`) | 1 s each |
 | figures | `python src/manuscript/plot_portraits_U12.py`, then `portrait_strobe_check.py` (writes `portraits_macros.tex`), then `plot_figures_U12.py` | 10-30 s, 1 s, 10-30 s |
-| Jacobian check | `python src/manuscript/check_jacobian_P12.py` (any time after the data are in place; writes `jacobian_macros.tex`) | about 1 min |
-| linear control | `python src/identification/limiting_controls.py` (needs NCVD) | 1 s |
+| Jacobian check | `python src/manuscript/check_jacobian_P12.py` (any time after the data are in place; writes `jacobian_macros.tex`) | 10 s |
+| linear control | `python src/identification/limiting_controls.py` (needs NCVD) | 3 s |
 | diagnostics (optional) | `python src/scoring/review_checks.py` | 1 s |
 | ladder census | `python src/census/run_ladder.py --workers 3` | 1.1 CPU-h (816 records) |
 | variant census | `python src/census/run_variants.py --workers 3` | 2.6 CPU-h (306 records) |
