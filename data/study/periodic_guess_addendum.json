@@ -1,0 +1,6 @@
+{
+  "time": "2026-11-10 23:37:46",
+  "reason": "P1-only fallback omits a valid numerical initial-guess source when the own-model census is subharmonic.",
+  "rule": "For unresolved projected P1 seeds at the already selected amplitudes, sample the own-model up/down periodic Pk cycle at fixed forcing phase. Try its phase average, then its cycle states in order. Accept only converged k=1 shooting solutions. Deduplicate, then trace unmatched roots using the same limits and numerical joins. No parent-bifurcation relationship is assumed.",
+  "unchanged": "No new seed amplitude, primary census record, basis, dimension or score threshold."
+}

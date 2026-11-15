@@ -1,0 +1,12 @@
+{
+  "linear_control": {
+    "per_resonance_ranks": [
+      1,
+      1,
+      1
+    ],
+    "union_rank": 3,
+    "projector_error": 7.264347909780027e-12
+  },
+  "cubic_limit_static_modal_derivative": "zero exactly because dKt/dq_j = 6*k3*x29*phi_j(29)*e29*e29^T at x29=0"
+}

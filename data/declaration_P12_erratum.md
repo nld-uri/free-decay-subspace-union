@@ -1,0 +1,3 @@
+# Erratum to declaration_P12.md (written 2026-11-14T20:11:04Z; the hashed declaration is left unchanged)
+
+The declaration says 1e-6 lies in "the largest separation of the union spectrum (8.2e-6 to 4.5e-8, a factor of 182)". That is incorrect: the ratio 1.01e-9 to 5.28e-12 is about 191 and would give P = 14. Correct statement: 1e-6 lies in the first separation of the union spectrum that exceeds two decades (8.2e-6 to 4.5e-8, factor 182). A largest-gap rule agrees with the 1e-6 cutoff in only one of the four second-release identifications. The basis rule itself (absolute union cutoff 1e-6, P = 12) and the census are unaffected.

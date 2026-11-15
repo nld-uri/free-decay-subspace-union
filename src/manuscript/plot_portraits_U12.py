@@ -1,0 +1,41 @@
+"""Phase portraits (orbits re-integrated from the stored end states with the study engine, 256 samples per period) and stroboscopic sections at three large amplitudes (full model, U12a, MD12),
+from the stored rest-history census records (no integration). Column choice: two amplitudes where
+the full model is periodic and the two reduced models disagree, and one where U12a fails."""
+import os, sys, json, pickle
+from pathlib import Path
+import tempfile; os.environ.setdefault('MPLCONFIGDIR', os.path.join(tempfile.gettempdir(), 'union_u12_matplotlib'))
+import numpy as np, matplotlib
+matplotlib.use('Agg'); import matplotlib.pyplot as plt
+sys.path.insert(0, str(Path(__file__).resolve().parent)); import plotprefs as pp
+sys.path.insert(0, str(Path(__file__).resolve().parents[1])); import paths as PT
+SH = PT.STUDY
+OUT = PT.out('manuscript', 'figures'); pp.apply_preferences(sizes=(9, 8, 7))
+G = json.load(open(SH / 'protocol.json'))['grid']
+COLS = [43, 46, 44]; ROWS = [('FULL', 'Full model', 'k'), ('U12a', 'Union basis U12a', pp.MATLAB['blue']), ('MD12', 'Modal derivatives MD12', pp.MATLAB['darkgreen'])]
+sys.path.insert(0, str(PT.ENGINE_CODE)); import engine as E
+_sys = {}
+def orbit(u, R, j, nper):
+    if u not in _sys: _sys[u] = E.model(u)
+    sysm, Q = _sys[u]; T = 2 * np.pi / E.OM; t = np.linspace(0, nper * T, 256 * nper + 1)
+    z0 = np.asarray(R['z_end_red'] if u != 'FULL' else R['z_end'], float)
+    Y, info = E.gc.integrate(sysm, z0, 0.0, t, G[j], E.OM, rtol=1e-10, atol=1e-12); assert info['status'] == 0
+    Y = np.asarray(Y); n = sysm.n; return Y[:, :n] @ Q[28, :], Y[:, n:] @ Q[28, :]
+def rec(u, j, ic='rest'): return pickle.load(open(SH / 'results/census' / u / f'{ic}_{j:02d}.pkl', 'rb'))['record']
+types = {}
+fig, axs = plt.subplots(3, 3, figsize=(5.15, 5.0), sharex='col', sharey='col')
+for c, j in enumerate(COLS):
+    F = rec('FULL', j); Fs = np.asarray(F['strobe_states'], float)
+    for r, (u, lab, col) in enumerate(ROWS):
+        ax = axs[r, c]; R = rec(u, j); per = int(R['type'][1:]) if R['type'].startswith('P') else 12; ox, ov = orbit(u, R, j, per); S = np.asarray(R['strobe_states'], float)
+        types[(u, j)] = R['type']
+        if u != 'FULL': ax.plot(Fs[:, 28], Fs[:, 68], '.', ms=1.2, color='0.75', zorder=1)
+        ax.plot(ox, ov, '-', lw=.4 if per == 12 else .7, color=col, alpha=.5 if per == 12 else .8, zorder=2)
+        ax.plot(S[:, 28], S[:, 68], '.', ms=1.6 if R['type'] in ('CH', 'QP', 'UND') else 5, color=col, zorder=3)
+        ax.text(.97, .04, R['type'].replace('CH', 'chaotic'), transform=ax.transAxes, ha='right', va='bottom', fontsize=7, bbox=dict(fc='white', ec='none', pad=1))
+        if r == 0: ax.set_title(f'$A={G[j]:.0f}$', fontsize=8)
+        if c == 0: ax.set_ylabel(lab + '\n' + r'$\dot x_{29}$', fontsize=7)
+        if r == 2: ax.set_xlabel(r'$x_{29}$')
+for ax, l in zip(axs.flat, 'abcdefghi'): ax.text(-.02, 1.02, f'({l})', transform=ax.transAxes, ha='right', va='bottom', fontsize=7)
+pp.latexify(fig); fig.tight_layout(); fig.savefig(OUT / 'portraits.pdf'); fig.savefig(OUT / 'portraits.png', dpi=200)
+json.dump({f'{u}_j{j}': t for (u, j), t in types.items()}, open(OUT / 'portraits_types.json', 'w'), indent=1)
+print(types)

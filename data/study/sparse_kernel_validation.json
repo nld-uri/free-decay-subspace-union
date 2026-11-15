@@ -1,0 +1,140 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "unit": "FULL",
+      "ntan": 0,
+      "derivative_bitwise_equal": true
+    },
+    {
+      "unit": "FULL",
+      "ntan": 1,
+      "derivative_bitwise_equal": true
+    },
+    {
+      "unit": "FULL",
+      "ntan": 80,
+      "derivative_bitwise_equal": true
+    },
+    {
+      "unit": "FULL",
+      "A": 0.3,
+      "flow_and_monodromy_bitwise_equal": true,
+      "step_info_identical": true,
+      "times": [
+        0.2633904169779271,
+        0.6292726250831038
+      ]
+    },
+    {
+      "unit": "FULL",
+      "A": 45.0,
+      "flow_and_monodromy_bitwise_equal": true,
+      "step_info_identical": true,
+      "times": [
+        0.6283905829768628,
+        0.17527912510558963
+      ]
+    },
+    {
+      "unit": "FULL",
+      "A": 445.0,
+      "flow_and_monodromy_bitwise_equal": true,
+      "step_info_identical": true,
+      "times": [
+        1.2490187499206513,
+        0.3495234160218388
+      ]
+    },
+    {
+      "unit": "CLEAN11",
+      "ntan": 0,
+      "derivative_bitwise_equal": true
+    },
+    {
+      "unit": "CLEAN11",
+      "ntan": 1,
+      "derivative_bitwise_equal": true
+    },
+    {
+      "unit": "CLEAN11",
+      "ntan": 22,
+      "derivative_bitwise_equal": true
+    },
+    {
+      "unit": "CLEAN11",
+      "A": 0.3,
+      "flow_and_monodromy_bitwise_equal": true,
+      "step_info_identical": true,
+      "times": [
+        0.006801666924729943,
+        0.009065707912668586
+      ]
+    },
+    {
+      "unit": "CLEAN11",
+      "A": 45.0,
+      "flow_and_monodromy_bitwise_equal": true,
+      "step_info_identical": true,
+      "times": [
+        0.024678084068000317,
+        0.034269042080268264
+      ]
+    },
+    {
+      "unit": "CLEAN11",
+      "A": 445.0,
+      "flow_and_monodromy_bitwise_equal": true,
+      "step_info_identical": true,
+      "times": [
+        0.05822916701436043,
+        0.07613508380018175
+      ]
+    },
+    {
+      "unit": "CLEAN15",
+      "ntan": 0,
+      "derivative_bitwise_equal": true
+    },
+    {
+      "unit": "CLEAN15",
+      "ntan": 1,
+      "derivative_bitwise_equal": true
+    },
+    {
+      "unit": "CLEAN15",
+      "ntan": 30,
+      "derivative_bitwise_equal": true
+    },
+    {
+      "unit": "CLEAN15",
+      "A": 0.3,
+      "flow_and_monodromy_bitwise_equal": true,
+      "step_info_identical": true,
+      "times": [
+        0.016349790850654244,
+        0.0225771670229733
+      ]
+    },
+    {
+      "unit": "CLEAN15",
+      "A": 45.0,
+      "flow_and_monodromy_bitwise_equal": true,
+      "step_info_identical": true,
+      "times": [
+        0.052254291949793696,
+        0.0716690409462899
+      ]
+    },
+    {
+      "unit": "CLEAN15",
+      "A": 445.0,
+      "flow_and_monodromy_bitwise_equal": true,
+      "step_info_identical": true,
+      "times": [
+        0.11198662500828505,
+        0.15932829095982015
+      ]
+    }
+  ]
+}

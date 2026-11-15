@@ -1,0 +1,14 @@
+output/
+__pycache__/
+*.pyc
+.DS_Store
+# large records from the Zenodo tarball (data.tar.gz)
+data/study/results/census/
+data/study/results/continuation/
+data/study/results/event_audit/
+data/ladder_rest/
+data/variant_rest/
+data/freedecay/census_scored_amp.pkl
+data/freedecay/cont_scored_amp.pkl
+data/study/.continuation_writers.lock
+data/study/logs/

@@ -1,0 +1,309 @@
+{
+  "passed": true,
+  "cases": [
+    {
+      "unit": "FULL",
+      "scale": 0.01,
+      "physical_force_projection_error": 0.0,
+      "physical_Jacobian_projection_error": 0.0,
+      "finite_difference_Jacobian_error": 1.0027621094588213e-12,
+      "orthogonality_error": 0.0,
+      "K_projection_error": 0.0,
+      "C_projection_error": 0.0,
+      "minimum_damping_eigenvalue": 0.0030638797386659316
+    },
+    {
+      "unit": "FULL",
+      "scale": 1.0,
+      "physical_force_projection_error": 0.0,
+      "physical_Jacobian_projection_error": 0.0,
+      "finite_difference_Jacobian_error": 1.6764367671839864e-11,
+      "orthogonality_error": 0.0,
+      "K_projection_error": 0.0,
+      "C_projection_error": 0.0,
+      "minimum_damping_eigenvalue": 0.0030638797386659316
+    },
+    {
+      "unit": "FULL",
+      "scale": 10.0,
+      "physical_force_projection_error": 0.0,
+      "physical_Jacobian_projection_error": 0.0,
+      "finite_difference_Jacobian_error": 3.5021177881528395e-11,
+      "orthogonality_error": 0.0,
+      "K_projection_error": 0.0,
+      "C_projection_error": 0.0,
+      "minimum_damping_eigenvalue": 0.0030638797386659316
+    },
+    {
+      "unit": "CLEAN11",
+      "scale": 0.01,
+      "physical_force_projection_error": 2.117582368135751e-22,
+      "physical_Jacobian_projection_error": 3.0395044027413324e-19,
+      "finite_difference_Jacobian_error": 2.3664794665715123e-13,
+      "orthogonality_error": 6.825139214608926e-16,
+      "K_projection_error": 0.0,
+      "C_projection_error": 0.0,
+      "minimum_damping_eigenvalue": 0.0030638797386775473
+    },
+    {
+      "unit": "CLEAN11",
+      "scale": 1.0,
+      "physical_force_projection_error": 6.836219262631321e-17,
+      "physical_Jacobian_projection_error": 6.619468509181021e-17,
+      "finite_difference_Jacobian_error": 1.1560195834307101e-10,
+      "orthogonality_error": 6.825139214608926e-16,
+      "K_projection_error": 0.0,
+      "C_projection_error": 0.0,
+      "minimum_damping_eigenvalue": 0.0030638797386775473
+    },
+    {
+      "unit": "CLEAN11",
+      "scale": 10.0,
+      "physical_force_projection_error": 9.884742890411807e-17,
+      "physical_Jacobian_projection_error": 1.685968220768912e-16,
+      "finite_difference_Jacobian_error": 6.623051852104639e-10,
+      "orthogonality_error": 6.825139214608926e-16,
+      "K_projection_error": 0.0,
+      "C_projection_error": 0.0,
+      "minimum_damping_eigenvalue": 0.0030638797386775473
+    },
+    {
+      "unit": "MT11",
+      "scale": 0.01,
+      "physical_force_projection_error": 9.675057489074563e-22,
+      "physical_Jacobian_projection_error": 1.597190624726335e-19,
+      "finite_difference_Jacobian_error": 9.905114698875161e-15,
+      "orthogonality_error": 5.453195732238387e-16,
+      "K_projection_error": 0.0,
+      "C_projection_error": 0.0,
+      "minimum_damping_eigenvalue": 0.0030638797386659303
+    },
+    {
+      "unit": "MT11",
+      "scale": 1.0,
+      "physical_force_projection_error": 1.6117824032161586e-18,
+      "physical_Jacobian_projection_error": 8.482225658575323e-18,
+      "finite_difference_Jacobian_error": 5.2558631134259034e-12,
+      "orthogonality_error": 5.453195732238387e-16,
+      "K_projection_error": 0.0,
+      "C_projection_error": 0.0,
+      "minimum_damping_eigenvalue": 0.0030638797386659303
+    },
+    {
+      "unit": "MT11",
+      "scale": 10.0,
+      "physical_force_projection_error": 4.6560006706331165e-16,
+      "physical_Jacobian_projection_error": 3.9336420251029624e-16,
+      "finite_difference_Jacobian_error": 8.565022347308973e-10,
+      "orthogonality_error": 5.453195732238387e-16,
+      "K_projection_error": 0.0,
+      "C_projection_error": 0.0,
+      "minimum_damping_eigenvalue": 0.0030638797386659303
+    },
+    {
+      "unit": "MD11",
+      "scale": 0.01,
+      "physical_force_projection_error": 4.1495970321976264e-21,
+      "physical_Jacobian_projection_error": 1.273324657999418e-18,
+      "finite_difference_Jacobian_error": 1.6642574932300482e-13,
+      "orthogonality_error": 6.456971122668548e-16,
+      "K_projection_error": 0.0,
+      "C_projection_error": 0.0,
+      "minimum_damping_eigenvalue": 0.0030638797386659303
+    },
+    {
+      "unit": "MD11",
+      "scale": 1.0,
+      "physical_force_projection_error": 3.94506593162739e-18,
+      "physical_Jacobian_projection_error": 3.089291356426433e-17,
+      "finite_difference_Jacobian_error": 1.371100874650651e-11,
+      "orthogonality_error": 6.456971122668548e-16,
+      "K_projection_error": 0.0,
+      "C_projection_error": 0.0,
+      "minimum_damping_eigenvalue": 0.0030638797386659303
+    },
+    {
+      "unit": "MD11",
+      "scale": 10.0,
+      "physical_force_projection_error": 5.014728998629109e-16,
+      "physical_Jacobian_projection_error": 2.6338996817824035e-16,
+      "finite_difference_Jacobian_error": 1.4792227102818878e-10,
+      "orthogonality_error": 6.456971122668548e-16,
+      "K_projection_error": 0.0,
+      "C_projection_error": 0.0,
+      "minimum_damping_eigenvalue": 0.0030638797386659303
+    },
+    {
+      "unit": "POD11",
+      "scale": 0.01,
+      "physical_force_projection_error": 1.332247280085645e-26,
+      "physical_Jacobian_projection_error": 2.862375383645139e-22,
+      "finite_difference_Jacobian_error": 9.880853809996336e-16,
+      "orthogonality_error": 4.680622860251653e-16,
+      "K_projection_error": 0.0,
+      "C_projection_error": 0.0,
+      "minimum_damping_eigenvalue": 0.003333039234684352
+    },
+    {
+      "unit": "POD11",
+      "scale": 1.0,
+      "physical_force_projection_error": 2.4852731912120383e-19,
+      "physical_Jacobian_projection_error": 1.898705900015845e-19,
+      "finite_difference_Jacobian_error": 5.013437037883849e-13,
+      "orthogonality_error": 4.680622860251653e-16,
+      "K_projection_error": 0.0,
+      "C_projection_error": 0.0,
+      "minimum_damping_eigenvalue": 0.003333039234684352
+    },
+    {
+      "unit": "POD11",
+      "scale": 10.0,
+      "physical_force_projection_error": 5.267270186495346e-17,
+      "physical_Jacobian_projection_error": 3.049768747109319e-17,
+      "finite_difference_Jacobian_error": 1.5209079632611176e-11,
+      "orthogonality_error": 4.680622860251653e-16,
+      "K_projection_error": 0.0,
+      "C_projection_error": 0.0,
+      "minimum_damping_eigenvalue": 0.003333039234684352
+    },
+    {
+      "unit": "CLEAN15",
+      "scale": 0.01,
+      "physical_force_projection_error": 8.415675550004391e-22,
+      "physical_Jacobian_projection_error": 7.955158599201899e-19,
+      "finite_difference_Jacobian_error": 2.41451385306253e-13,
+      "orthogonality_error": 7.587633878561842e-16,
+      "K_projection_error": 0.0,
+      "C_projection_error": 0.0,
+      "minimum_damping_eigenvalue": 0.0030638797386659364
+    },
+    {
+      "unit": "CLEAN15",
+      "scale": 1.0,
+      "physical_force_projection_error": 7.774130637128105e-17,
+      "physical_Jacobian_projection_error": 8.052966333223055e-17,
+      "finite_difference_Jacobian_error": 1.2550077454327775e-10,
+      "orthogonality_error": 7.587633878561842e-16,
+      "K_projection_error": 0.0,
+      "C_projection_error": 0.0,
+      "minimum_damping_eigenvalue": 0.0030638797386659364
+    },
+    {
+      "unit": "CLEAN15",
+      "scale": 10.0,
+      "physical_force_projection_error": 1.0898085994026623e-17,
+      "physical_Jacobian_projection_error": 1.1264696859544614e-16,
+      "finite_difference_Jacobian_error": 1.5007801099616965e-09,
+      "orthogonality_error": 7.587633878561842e-16,
+      "K_projection_error": 0.0,
+      "C_projection_error": 0.0,
+      "minimum_damping_eigenvalue": 0.0030638797386659364
+    },
+    {
+      "unit": "MT15",
+      "scale": 0.01,
+      "physical_force_projection_error": 3.6493753718880525e-21,
+      "physical_Jacobian_projection_error": 3.8698932202277126e-19,
+      "finite_difference_Jacobian_error": 1.819198934946047e-14,
+      "orthogonality_error": 6.218242062790469e-16,
+      "K_projection_error": 0.0,
+      "C_projection_error": 0.0,
+      "minimum_damping_eigenvalue": 0.0030638797386659303
+    },
+    {
+      "unit": "MT15",
+      "scale": 1.0,
+      "physical_force_projection_error": 1.0367784962136927e-16,
+      "physical_Jacobian_projection_error": 2.1423966612383254e-16,
+      "finite_difference_Jacobian_error": 1.944050858208139e-10,
+      "orthogonality_error": 6.218242062790469e-16,
+      "K_projection_error": 0.0,
+      "C_projection_error": 0.0,
+      "minimum_damping_eigenvalue": 0.0030638797386659303
+    },
+    {
+      "unit": "MT15",
+      "scale": 10.0,
+      "physical_force_projection_error": 1.1046603044257304e-16,
+      "physical_Jacobian_projection_error": 1.0433325107400286e-16,
+      "finite_difference_Jacobian_error": 1.9209472800994254e-09,
+      "orthogonality_error": 6.218242062790469e-16,
+      "K_projection_error": 0.0,
+      "C_projection_error": 0.0,
+      "minimum_damping_eigenvalue": 0.0030638797386659303
+    },
+    {
+      "unit": "MD15",
+      "scale": 0.01,
+      "physical_force_projection_error": 9.55589818941746e-22,
+      "physical_Jacobian_projection_error": 1.6590825683532268e-18,
+      "finite_difference_Jacobian_error": 1.772932557498163e-13,
+      "orthogonality_error": 6.545610099758326e-16,
+      "K_projection_error": 0.0,
+      "C_projection_error": 0.0,
+      "minimum_damping_eigenvalue": 0.0030638797386659303
+    },
+    {
+      "unit": "MD15",
+      "scale": 1.0,
+      "physical_force_projection_error": 1.1215074477594199e-18,
+      "physical_Jacobian_projection_error": 2.0218553742588976e-17,
+      "finite_difference_Jacobian_error": 5.416926548594985e-12,
+      "orthogonality_error": 6.545610099758326e-16,
+      "K_projection_error": 0.0,
+      "C_projection_error": 0.0,
+      "minimum_damping_eigenvalue": 0.0030638797386659303
+    },
+    {
+      "unit": "MD15",
+      "scale": 10.0,
+      "physical_force_projection_error": 4.0992185561605104e-16,
+      "physical_Jacobian_projection_error": 3.8118491191123826e-16,
+      "finite_difference_Jacobian_error": 2.7089245461288827e-10,
+      "orthogonality_error": 6.545610099758326e-16,
+      "K_projection_error": 0.0,
+      "C_projection_error": 0.0,
+      "minimum_damping_eigenvalue": 0.0030638797386659303
+    },
+    {
+      "unit": "POD15",
+      "scale": 0.01,
+      "physical_force_projection_error": 8.168357831637975e-23,
+      "physical_Jacobian_projection_error": 2.6644871148182817e-20,
+      "finite_difference_Jacobian_error": 1.2435191192152122e-13,
+      "orthogonality_error": 5.797348665133477e-16,
+      "K_projection_error": 0.0,
+      "C_projection_error": 0.0,
+      "minimum_damping_eigenvalue": 0.0031373456780711814
+    },
+    {
+      "unit": "POD15",
+      "scale": 1.0,
+      "physical_force_projection_error": 4.068309738769914e-18,
+      "physical_Jacobian_projection_error": 2.6813399960326835e-17,
+      "finite_difference_Jacobian_error": 3.173877240859673e-11,
+      "orthogonality_error": 5.797348665133477e-16,
+      "K_projection_error": 0.0,
+      "C_projection_error": 0.0,
+      "minimum_damping_eigenvalue": 0.0031373456780711814
+    },
+    {
+      "unit": "POD15",
+      "scale": 10.0,
+      "physical_force_projection_error": 1.2203845233588249e-15,
+      "physical_Jacobian_projection_error": 6.797953440060858e-16,
+      "finite_difference_Jacobian_error": 1.2945352255518766e-09,
+      "orthogonality_error": 5.797348665133477e-16,
+      "K_projection_error": 0.0,
+      "C_projection_error": 0.0,
+      "minimum_damping_eigenvalue": 0.0031373456780711814
+    }
+  ],
+  "omega_1": 0.15319398693329697,
+  "forcing_frequency": 0.31404767321325877,
+  "zeta_modes_1_3": [
+    0.009999999999999972,
+    0.009999999999999955
+  ],
+  "max_finite_difference_Jacobian_error": 1.9209472800994254e-09
+}

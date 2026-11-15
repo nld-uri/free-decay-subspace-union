@@ -1,0 +1,107 @@
+"""Generate events_macros.tex and tables/events.tex for the P = 12 manuscript from the completed
+continuation and event audit (read only; no integration). Audit and restart statistics follow the
+definitions used by the study's export and check_restart_orientation code, restricted to the four
+P = 12 reduced models."""
+import json, pickle, glob
+from pathlib import Path
+import numpy as np
+
+import sys; sys.path.insert(0, str(Path(__file__).resolve().parents[1])); import paths as PT
+ROOT = PT.out('manuscript', 'tables').parent    # all outputs: OUTPUT_ROOT/manuscript
+BUN = PT.DATA; SH = PT.STUDY
+UNITS = {'U': 'U12a', 'MT': 'MT12', 'MD': 'MD12', 'POD': 'POD12'}
+ev = json.load(open(BUN / 'events12_scores.json'))
+E = ev['units']
+M = {}
+def mac(k, v):
+    assert k.isalpha(), k
+    M[k] = v
+def sci(x, d=2):
+    m, e = f"{x:.{d-1}e}".split('e')
+    return rf"\ensuremath{{{m}\times10^{{{int(e)}}}}}"
+
+# ---- FULL denominators (identical for all units) ----
+for key, name in [('raw_full', 'EvFullRaw'), ('refined_full', 'EvFullRefined'), ('refined_common', 'EvSharedFull'), ('raw_common', 'EvSharedFullRaw')]:
+    vals = {E[u][key]['n_events_full'] for u in UNITS.values()}; assert len(vals) == 1; mac(name, str(vals.pop()))
+mac('EvSharedAmax', f"{ev['common_main_range'][1]:.1f}")
+for k, u in UNITS.items():
+    mac('EvMatch' + k, str(E[u]['refined_full']['matched'])); mac('EvUnmatched' + k, str(E[u]['refined_full']['unmatched']))
+    mac('EvShared' + k, str(E[u]['refined_common']['matched'])); mac('EvSharedUnmatched' + k, str(E[u]['refined_common']['unmatched']))
+    mac('EvRawMatch' + k, str(E[u]['raw_full']['matched'])); mac('EvRawUnmatched' + k, str(E[u]['raw_full']['unmatched']))
+    mac('AuditBrackets' + k, str(E[u]['audit']['brackets'])); mac('AuditFailed' + k, str(E[u]['audit']['failed']))
+# coverage: every unit spans the census range without gaps
+gapfree = all(not E[u]['gaps'] for u in UNITS.values())
+assert gapfree
+mac('NgapFree', str(sum(1 for u in UNITS.values() if not E[u]['gaps'])))
+
+# ---- event audit statistics (definitions of the study's export code) ----
+audits = []
+for u in UNITS.values():
+    rows = json.load(open(SH / 'results/event_audit' / u / 'summary.json'))
+    assert len(rows) == E[u]['audit']['brackets'], u
+    audits += rows
+failed = sum(r['status'] != 'audited' for r in audits)
+checks = [v for r in audits for v in r.get('crossing_checks', [])]
+unres = sum(v['status'] == 'unresolved' for v in checks)
+cross = sum(v['status'] == 'unit_crossing_bracketed' for v in checks)
+mac('AuditCount', str(len(audits))); mac('FailedCorrections', str(failed)); mac('UnresolvedCrossings', str(unres))
+mac('CrossingCount', str(cross)); mac('RearrangementCount', str(len(checks) - unres - cross))
+mac('MaxAuditResidual', sci(max(r['max_periodic_residual'] for r in audits if r['status'] == 'audited'), 2))
+mac('MaxEventShift', sci(max(v['change_logA'] for r in audits for v in r.get('refinement_comparison', []) if v['change_logA'] is not None), 2))
+for k, u in UNITS.items():
+    rr = json.load(open(SH / 'results/event_audit' / u / 'summary.json'))
+    mac('Unresolved' + k, str(sum(v['status'] == 'unresolved' for r in rr for v in r.get('crossing_checks', []))))
+assert failed == sum(E[u]['audit']['failed'] for u in UNITS.values())
+
+# ---- restart orientation (check_restart_orientation.py, applied to saved segments) ----
+rows = []
+for u in UNITS.values():
+    for folder in sorted((SH / 'results/continuation' / u).glob('*')):
+        if not folder.is_dir(): continue
+        bs = [pickle.load(open(p, 'rb')) for p in sorted(folder.glob('segment_*.pkl'))]
+        for a, b in zip(bs[:-1], bs[1:]):
+            if len(b['A']) < 2: continue
+            delta = np.r_[(b['z0'][1] - a['z0'][-1]) / a['zscale'], b['p'][1] - a['p'][-1]]; t = a['tangent_scaled']
+            rows.append((float(delta @ t / np.linalg.norm(delta) / np.linalg.norm(t)),
+                         float(np.linalg.norm(b['z0'][0] - a['z0'][-1]) / max(1., np.linalg.norm(a['z0'][-1])))))
+mac('RestartCount', str(len(rows))); mac('MinimumRestartCosine', f"{min(c for c, _ in rows):.4f}")
+jm = max(j for _, j in rows); mac('MaxRestartJump', '0' if jm == 0 else sci(jm, 2))
+
+# ---- MD12 closed loop of period-one solutions ----
+d = pickle.load(open(SH / 'results/continuation/MD12/continuation.pkl', 'rb'))
+b = [x for x in d['branches'] if x['start']['which'] == 'seed43_down'][0]
+A = b['A']; s = np.sign(np.diff(A)); idx = np.where(s[1:] * s[:-1] < 0)[0] + 1; tp = A[idx]
+per = 4; i0 = int(np.where(tp < 200)[0][1])            # second visit to the lowest fold starts the steady cycle
+cyc = tp[i0:i0 + per]; assert np.allclose(tp[i0:i0 + 5 * per], np.tile(cyc, 5), rtol=2e-3)
+mac('MDloopSeed', f"{b['start']['A']:.2f}"); mac('MDloopSegments', str(b['segment_count']))
+assert b['termination'] == 'segment_limit'
+lo = A[idx[np.where(tp < 200)[0][0]]:]
+mac('MDloopAmin', f"{lo.min():.1f}"); mac('MDloopAmax', f"{lo.max():.1f}")
+mac('MDloopTurns', ', '.join(f"{x:.1f}" for x in cyc)); mac('MDloopCycles', str((len(tp) - i0) // per))
+fails = [(r['branch'], [e['A'] for e in r['original_events']]) for r in json.load(open(SH / 'results/event_audit/MD12/summary.json')) if r['status'] != 'audited']
+assert len(fails) == 2
+loopbi = [i for i, x in enumerate(d['branches']) if x['start']['which'] == 'seed43_down'][0]
+md_rows = json.load(open(SH / 'results/event_audit/MD12/summary.json'))
+mac('MDloopBrackets', str(sum(r['branch'] == loopbi for r in md_rows)))
+mac('MDloopUnresolved', str(sum(v['status'] == 'unresolved' for r in md_rows if r['branch'] == loopbi for v in r.get('crossing_checks', []))))
+names = [d['branches'][bi]['start']['which'] for bi, _ in fails]
+mac('MDfailA', f"{min(fails[0][1]):.1f}" if names[0] == 'seed43_down' else f"{min(fails[1][1]):.1f}")
+mac('MDfailB', f"{min(fails[1][1]):.1f}" if names[0] == 'seed43_down' else f"{min(fails[0][1]):.1f}")
+# full-model traces: none stops at the segment limit (no closed loop)
+F = pickle.load(open(SH / 'results/continuation/FULL/continuation.pkl', 'rb'))
+assert not any(x['termination'] == 'segment_limit' for x in F['branches'])
+
+# ---- table ----
+rows = ["\\begin{tabular}{@{}lrrrrrr@{}}", "\\toprule",
+        "& \\multicolumn{2}{c}{Whole range} & \\multicolumn{2}{c}{Shared range} & \\multicolumn{2}{c}{Local audit}\\\\",
+        "\\cmidrule(lr){2-3}\\cmidrule(lr){4-5}\\cmidrule(lr){6-7}",
+        "Model & Matched & Unmatched & Matched & Unmatched & Brackets & Failed\\\\\\midrule"]
+for k, u in UNITS.items():
+    rows.append(f"{u} & {E[u]['refined_full']['matched']} & {E[u]['refined_full']['unmatched']} & {E[u]['refined_common']['matched']} & {E[u]['refined_common']['unmatched']} & {E[u]['audit']['brackets']} & {E[u]['audit']['failed']}\\\\")
+rows += ["\\bottomrule", "\\end{tabular}"]
+(ROOT / 'tables' / 'events.tex').write_text('\n'.join(rows) + '\n')
+lines = ["% Generated by src/manuscript/export_events_U12.py from events12_scores.json and the continuation/audit results; do not edit by hand."]
+lines += [f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in M.items()]
+(ROOT / 'events_macros.tex').write_text('\n'.join(lines) + '\n')
+json.dump(M, open(ROOT / 'events_macros.json', 'w'), indent=1)
+print(len(M), 'event macros'); print({k: M[k] for k in ['AuditCount', 'FailedCorrections', 'UnresolvedCrossings', 'CrossingCount', 'RearrangementCount', 'MaxAuditResidual', 'MaxEventShift', 'RestartCount', 'MinimumRestartCosine', 'MaxRestartJump', 'MDloopAmin', 'MDloopAmax', 'MDloopTurns', 'MDloopCycles', 'MDfailA', 'MDfailB']})
