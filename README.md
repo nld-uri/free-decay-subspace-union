@@ -2,7 +2,7 @@
 
 Code and stored results for D. Chelidze, "Missing directions: how a single free decay keeps reduced models of forced nonlinear structures from inventing chaos," manuscript in preparation for *Nonlinear Dynamics* (2026).
 Nonlinear Dynamics Laboratory, University of Rhode Island.
-Archive DOI: [10.5281/zenodo.24237520](https://doi.org/10.5281/zenodo.24237520) (reserved; it is published when the paper is submitted). License: MIT (`LICENSE`). Citation: `CITATION.cff`.
+Archive DOI: [10.5281/zenodo.24237520](https://doi.org/10.5281/zenodo.24237520) (reserved; it is published when the paper is submitted). License: code MIT (`LICENSE`); stored data under `data/` and in `data.tar.gz` CC BY 4.0 (`LICENSE-DATA`). Citation: `CITATION.cff`.
 
 ## What the paper shows
 
