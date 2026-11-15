@@ -1,4 +1,4 @@
-"""Phase portraits (orbits re-integrated from the stored end states with the study engine, 256 samples per period) and stroboscopic sections at three large amplitudes (full model, U12a, MD12),
+"""Phase portraits (orbits re-integrated from the stored end states with the study engine, 2048 samples per period) and stroboscopic sections at three large amplitudes (full model, U12a, MD12),
 from the stored rest-history census records; the strobe points are the stored ones, and only the plotted orbit lines are re-integrated from the stored end states. Column choice: two amplitudes where
 the full model is periodic and the two reduced models disagree, and one where U12a fails."""
 import os, sys, json, pickle
@@ -10,18 +10,19 @@ sys.path.insert(0, str(Path(__file__).resolve().parent)); import plotprefs as pp
 sys.path.insert(0, str(Path(__file__).resolve().parents[1])); import paths as PT
 SH = PT.STUDY
 OUT = PT.out('manuscript', 'figures'); pp.apply_preferences(sizes=(9, 8, 7))
+matplotlib.rcParams['path.simplify'] = False  # the PDF backend simplifies at 72 dpi, which turns the orbits into visible polygons
 G = json.load(open(SH / 'protocol.json'))['grid']
 COLS = [43, 46, 44]; ROWS = [('FULL', 'Full model', 'k'), ('U12a', 'Union basis U12a', pp.MATLAB['blue']), ('MD12', 'Modal derivatives MD12', pp.MATLAB['darkgreen'])]
 sys.path.insert(0, str(PT.ENGINE_CODE)); import engine as E
 _sys = {}
 def orbit(u, R, j, nper):
     if u not in _sys: _sys[u] = E.model(u)
-    sysm, Q = _sys[u]; T = 2 * np.pi / E.OM; t = np.linspace(0, nper * T, 256 * nper + 1)
+    sysm, Q = _sys[u]; T = 2 * np.pi / E.OM; t = np.linspace(0, nper * T, 2048 * nper + 1)
     z0 = np.asarray(R['z_end_red'] if u != 'FULL' else R['z_end'], float)
     Y, info = E.gc.integrate(sysm, z0, 0.0, t, G[j], E.OM, rtol=1e-10, atol=1e-12); assert info['status'] == 0
     Y = np.asarray(Y); n = sysm.n; return Y[:, :n] @ Q[28, :], Y[:, n:] @ Q[28, :]
 def rec(u, j, ic='rest'): return pickle.load(open(SH / 'results/census' / u / f'{ic}_{j:02d}.pkl', 'rb'))['record']
-types = {}
+types = {}; ext = {0: [], 1: [], 2: []}
 fig, axs = plt.subplots(3, 3, figsize=(5.15, 5.0), sharex='col', sharey='col')
 for c, j in enumerate(COLS):
     F = rec('FULL', j); Fs = np.asarray(F['strobe_states'], float)
@@ -33,12 +34,15 @@ for c, j in enumerate(COLS):
                 ax.plot(Fs[:, 28], Fs[:, 68], 'o', ms=6, mfc='none', mec='0.4', mew=.9, zorder=4)
             else:
                 ax.plot(Fs[:, 28], Fs[:, 68], '.', ms=1.4, color='0.45', zorder=2.5)
-        ax.plot(ox, ov, '-', lw=.4, color=col, alpha=(.45 if j == 44 else .65) if u == 'U12a' else .5, zorder=2)  # one style for every orbit; lighter in the P3 panel so its strobe points stand out
+        ax.plot(ox, ov, '-', lw=.4, color=col, alpha=(.45 if (j == 44 and u == 'U12a') else .65) if u != 'FULL' else .5, zorder=2)  # one style for every orbit; lighter in the P3 panel so its strobe points stand out
         ax.plot(S[:, 28], S[:, 68], '.', ms=1.6 if R['type'] in ('CH', 'QP', 'UND') else 5, color=col, zorder=3)
-        ax.text(.97, .04, R['type'].replace('CH', 'chaotic'), transform=ax.transAxes, ha='right', va='bottom', fontsize=7, bbox=dict(fc='white', ec='none', pad=1))
-        if r == 0: ax.set_title(f'$A={G[j]:.0f}$', fontsize=8)
+        ext[c] += [ox.min(), ox.max(), S[:, 28].min(), S[:, 28].max(), Fs[:, 28].min(), Fs[:, 28].max()]
+        ax.text(1.0, 1.02, R['type'].replace('CH', 'chaotic'), transform=ax.transAxes, ha='right', va='bottom', fontsize=7)  # outside the axes: a label box would hide orbit lines
+        if r == 0: ax.set_title(f'$A={G[j]:.0f}$', fontsize=8, pad=11)  # above the type label
         if c == 0: ax.set_ylabel(lab + '\n' + r'$\dot x_{29}$', fontsize=7)
         if r == 2: ax.set_xlabel(r'$x_{29}$')
+for c in ext:  # pad every column so no strobe marker touches an axis
+    lo, hi = min(ext[c]), max(ext[c]); pad = .08 * (hi - lo); axs[0, c].set_xlim(lo - pad, hi + pad)
 for ax, l in zip(axs.flat, 'abcdefghi'): ax.text(-.02, 1.02, f'({l})', transform=ax.transAxes, ha='right', va='bottom', fontsize=7)
 pp.latexify(fig); fig.tight_layout(); fig.savefig(OUT / 'portraits.pdf'); fig.savefig(OUT / 'portraits.png', dpi=200)
 json.dump({f'{u}_j{j}': t for (u, j), t in types.items()}, open(OUT / 'portraits_types.json', 'w'), indent=1)
