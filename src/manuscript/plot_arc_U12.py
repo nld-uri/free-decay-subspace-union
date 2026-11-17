@@ -9,6 +9,7 @@ os.environ.setdefault('MPLCONFIGDIR', os.path.join(__import__('tempfile').gettem
 import numpy as np
 import matplotlib
 matplotlib.use('Agg')
+matplotlib.rcParams['path.simplify'] = False   # the PDF backend simplifies at 72 dpi, which shows as polygons on smooth traces
 import matplotlib.pyplot as plt
 import matplotlib.colors as mcolors
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -51,14 +52,36 @@ def census_dir(u):
     return BUN / 'census12' / u
 FULL = recs(ST / 'results/census/FULL'); assert len(FULL) == 255
 
+SH = BUN / 'shadow_study/results/continuation'; CPA = AP / 'shadow_apriori/results/continuation'
+def branches(u):
+    pth = SH / 'FULL' if u == 'FULL' else CPA / FILE[u] if u in ('M9F3', 'M10F2') else SH / u
+    return pickle.load(open(pth / 'continuation.pkl', 'rb'))['branches']
+
+DX = 1.03     # strobe points of the reduced model are drawn at A * DX and those of the full model at A / DX
+YRES = 1e-3   # strobe samples of one record closer than this in x_29 are drawn as one marker (marker diameter is about 0.1)
+def strobe_points(cen, dx, al):
+    """Distinct strobe points of a census and the opacity that k coincident markers of opacity al would have had."""
+    xs, ys, a = [], [], []
+    for r in cen:
+        st = np.asarray(r['strobe_x'])[-100:]
+        q, inv, cnt = np.unique(np.round(st / YRES).astype(np.int64), return_inverse=True, return_counts=True)
+        ys += [st[inv == i].mean() for i in range(len(q))]; xs += [r['A'] * dx] * len(q); a += list(1 - (1 - al) ** cnt)
+    return np.array(xs), np.array(ys), np.array(a)
+
 def census_panel(ax, u, title):
+    """Vector only: every strobe point is a marker; the continued period-one traces run through them."""
     R = recs(census_dir(u)); assert len(R) == 255
-    for cen, col, al, sz, dx in [(R, tint(C[u], .15), .6, 2.0, 1.04), (FULL, 'black', .85, .8, 1 / 1.04)]:
-        for r in cen:
-            st = np.asarray(r['strobe_x'])[-100:]
-            ax.scatter(np.full(len(st), r['A'] * dx), st, s=sz, color=col, alpha=al, rasterized=True, linewidths=0)
+    for cen, col, al, sz, dx in [(R, tint(C[u], .15), .6, 3.0, DX), (FULL, 'black', .85, 1.3, 1 / DX)]:
+        x, y, a = strobe_points(cen, dx, al); a = np.round(a, 2)
+        for av in np.unique(a):   # one stamped marker per opacity level keeps the PDF small
+            ax.plot(x[a == av], y[a == av], ls='none', marker='o', ms=np.sqrt(sz), mfc=col, mec='none', alpha=float(av), zorder=2)
+    for name, col, lw, z in [(u, tint(C[u], .15), .5, 3), ('FULL', 'black', .4, 4)]:   # opaque lines, no alpha
+        for br in branches(name):
+            st = np.asarray(br['stable'], bool)
+            for sel, ls in [(st, '-'), (~st, (0, (2.2, 1.6)))]:
+                ax.plot(br['A'], np.where(sel, br['amp'], np.nan), color=col, ls=ls, lw=lw, zorder=z)
     ax.axvline(50, color='0.6', lw=.5, ls=':')
-    ax.set_xscale('log'); ax.set_xlim(.08, GRID[-1] * 1.25); ax.set_ylabel('$x_{29}$ (strobe)'); ax.grid(alpha=.15)
+    ax.set_xscale('log'); ax.set_xlim(.07, GRID[-1] * 1.25); ax.set_ylabel('$x_{29}$ (strobe)'); ax.grid(alpha=.15)
     ax.set_title(title, loc='left')
 
 S = json.load(open(AP / 'apriori_scores.json'))
@@ -142,16 +165,12 @@ h, l = axs[0].get_legend_handles_labels()
 fig.legend(h, l, fontsize=6.5, frameon=False, ncol=6, loc='lower center', handletextpad=.1, columnspacing=.9)
 assert_inside(fig); pp.latexify(fig); fig.tight_layout(rect=(0, .13, 1, 1)); fig.savefig(OUT / 'arc_frequencies.pdf'); fig.savefig(OUT / 'arc_frequencies.png', dpi=200); plt.close(fig)
 # ---------- A6. continued P1 traces: largest Floquet multiplier ----------
-SH = BUN / 'shadow_study/results/continuation'; CPA = AP / 'shadow_apriori/results/continuation'
-def branches(u):
-    pth = CPA / FILE[u] if u in ('M9F3', 'M10F2') else SH / u
-    return pickle.load(open(pth / 'continuation.pkl', 'rb'))['branches']
 AE = json.load(open(AP / 'apriori_event_scores.json'))['units']; OE = json.load(open(BUN / 'events12_scores.json'))['units']
 ev = {'MD12': OE['MD12']['refined_full'], 'U12a': OE['U12a']['refined_full'], 'M9F3': AE['KRY12b']['refined_full']}
 fig, axes = plt.subplots(3, 1, figsize=(5.15, 5.4), sharex=True, sharey=True)
 for ax, u in zip(axes, ('MD12', 'U12a', 'M9F3')):
     for name, col, lw in [('FULL', '0.55', .55), (u, C[u], .8)]:
-        for k, br in enumerate(branches(name) if name != 'FULL' else pickle.load(open(SH / 'FULL/continuation.pkl', 'rb'))['branches']):
+        for k, br in enumerate(branches(name)):
             y = np.max(np.abs(br['mult']), axis=1) - 1
             ax.plot(br['A'], y, color=col, lw=lw, label=(u if name == u else 'full model') if k == 0 else None)
     ax.axhline(0, color='black', lw=.5); ax.set_xscale('log'); ax.set_yscale('symlog', linthresh=.02)

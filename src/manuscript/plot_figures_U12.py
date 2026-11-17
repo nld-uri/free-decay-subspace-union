@@ -114,10 +114,15 @@ import matplotlib.colors as mcolors
 def tint(c, f): return tuple(1 - (1 - np.array(mcolors.to_rgb(c))) * (1 - f))  # blend toward white by fraction f
 CL = {kk: (tint(C[kk], .25) if kk in ('MD', 'POD', 'SOD') else C[kk]) for kk in C}  # lighter MD12/POD12/SOD12 so the black full model stays visible
 for ax, (kk, u) in zip(axes, UNITS.items()):
-    for cen, col, al, sz, dx in [(recs(census_dir(u)), CL[kk], .55, 2.2, 1.04), (full, 'black', .8, .9, 1/1.04)]:
+    for cen, col, al, sz, dx in [(recs(census_dir(u)), CL[kk], .6, 3.0, 1.03), (full, 'black', .85, 1.3, 1/1.03)]:
+        xs, ys, aa = [], [], []   # vector only: coincident strobe samples of a record are one marker with the opacity of the stack
         for r in cen:
             st = np.asarray(r['strobe_x'])[-100:]
-            ax.scatter(np.full(len(st), r['A'] * dx), st, s=sz, color=col, alpha=al, rasterized=True, linewidths=0)
+            q, inv, cnt = np.unique(np.round(st / 1e-3).astype(np.int64), return_inverse=True, return_counts=True)
+            ys += [st[inv == i].mean() for i in range(len(q))]; xs += [r['A'] * dx] * len(q); aa += list(np.round(1 - (1 - al) ** cnt, 2))
+        xs, ys, aa = np.array(xs), np.array(ys), np.array(aa)
+        for av in np.unique(aa):
+            ax.plot(xs[aa == av], ys[aa == av], ls='none', marker='o', ms=np.sqrt(sz), mfc=col, mec='none', alpha=float(av), zorder=2)
     for name, col in [('FULL', 'black'), (u, CL[kk])]:
         for br in branches(name):
             for stab, ls in [(True, '-'), (False, '--')]:

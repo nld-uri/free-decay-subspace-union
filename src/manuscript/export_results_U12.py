@@ -221,7 +221,7 @@ lam = sa**2 / len(ranks); mac('NavgHalf', str(int((lam > .5).sum()))); mac('Navg
 mac('NfamTotal', str(len(ranks)))
 # tolerance table (supplement)
 rows = ["\\begin{tabular}{@{}rr@{\\qquad}rlr@{}}", "\\toprule",
-        "Union cutoff & $P$ & Family cutoff $\\epsilon_{\\mathrm r}$ & $(r_1,r_3,r_4,r_5)$ & $P$\\\\\\midrule"]
+        "Union cutoff $\\epsilon_{\\mathrm u}$ & $P$ & Family cutoff $\\epsilon_{\\mathrm r}$ & $(r_1,r_3,r_4,r_5)$ & $P$\\\\\\midrule"]
 tus = [1e-2, 1e-3, 1e-4, 1e-5, 1e-6, 1e-7, 1e-8, 1e-10]; trs = [5e-4, 1e-3, 2e-3, 5e-3]
 for i in range(max(len(tus), len(trs))):
     a = f"{sci(tus[i],1)} & {int((sa > tus[i]).sum())}" if i < len(tus) else " & "
