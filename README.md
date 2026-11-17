@@ -34,24 +34,25 @@ can be recomputed with the archived engine.
 
 ## Basis names
 
-| paper name | stored unit | contents | built by |
-|---|---|---|---|
-| M9F3 | `KRY12b` | linear modes 1-9 + K^-1 g, g, Kg | `comparators_apriori/build_apriori.py` |
-| M10F2 | `KRY12a` | linear modes 1-10 + K^-1 g, g | `comparators_apriori/build_apriori.py` |
-| M10U2 | `SHB12` | linear modes 1-10 + e_21, e_29 | `comparators_apriori/build_apriori.py` |
-| M10S2 | `MC12` | linear modes 1-10 + K^-1 g, K^-1 b | `comparators_apriori/build_apriori2.py` |
-| CB12 | `CB12` | K^-1 g + pinned-chain modes 1-11 (Craig-Bampton) | `comparators_apriori/build_apriori3.py` |
-| FP12 | `LP12` | linear modes 1-6 + pinned-chain modes 1-6 | `comparators_apriori/build_apriori3.py` |
-| U12a | `U12a` | union basis from one free decay | `identification/build_ladder.py` |
-| MD12 | `MD12` | linear modes 1-11 + K^-1 g (static modal derivative) | stored with the ladder bases |
-| MT12 | `MT12` | linear modes 1-12 | stored with the ladder bases |
-| POD12 | `POD12` | leading POD modes of the decay record | stored with the ladder bases |
-| SOD12 | `SOD12` | twelve smoothest SOD modes of the decay record | `comparators_sod/build_sod.py` |
-| exchange bases | `MDu84`, `MDu40`, `Um84`, `Um40` | MD12 or U12a with one of their two differing directions exchanged | `comparators_sod/build_hybrids.py` |
-| two- and three-shape ladders | `KRa9`-`KRa11`, `KRb9`-`KRb11` | modes 1 to P-2 + K^-1 g, g; modes 1 to P-3 + K^-1 g, g, Kg | `comparators_apriori/build_apriori2.py` |
+| paper name | stored unit | contents | built by | continued |
+|---|---|---|---|---|
+| M9F3 | `KRY12b` | linear modes 1-9 + K^-1 g, g, Kg | `comparators_apriori/build_apriori.py` | yes |
+| M10F2 | `KRY12a` | linear modes 1-10 + K^-1 g, g | `comparators_apriori/build_apriori.py` | yes |
+| M10U2 | `SHB12` | linear modes 1-10 + e_21, e_29 | `comparators_apriori/build_apriori.py` | no |
+| M10S2 | `MC12` | linear modes 1-10 + K^-1 g, K^-1 b | `comparators_apriori/build_apriori2.py` | yes |
+| CB12 | `CB12` | K^-1 g + pinned-chain modes 1-11 (Craig-Bampton) | `comparators_apriori/build_apriori3.py` | yes |
+| FP12 | `LP12` | linear modes 1-6 + pinned-chain modes 1-6 | `comparators_apriori/build_apriori3.py` | yes |
+| U12a | `U12a` | union basis from one free decay | `identification/build_ladder.py` | yes |
+| MD12 | `MD12` | linear modes 1-11 + K^-1 g (static modal derivative) | stored with the ladder bases | yes |
+| MT12 | `MT12` | linear modes 1-12 | stored with the ladder bases | yes |
+| POD12 | `POD12` | leading POD modes of the decay record | stored with the ladder bases | yes |
+| SOD12 | `SOD12` | twelve smoothest SOD modes of the decay record | `comparators_sod/build_sod.py` | yes |
+| exchange bases | `MDu84`, `MDu40`, `Um84`, `Um40` | MD12 or U12a with one of their two differing directions exchanged | `comparators_sod/build_hybrids.py` | `MDu84`, `MDu40` |
+| two- and three-shape ladders | `KRa9`-`KRa11`, `KRb9`-`KRb11` | modes 1 to P-2 + K^-1 g, g; modes 1 to P-3 + K^-1 g, g, Kg | `comparators_apriori/build_apriori2.py` | no |
 
 The full model is `FULL`. The three forcing frequencies are 2.05 w1 (original; `census`), 1.03 w3 (`transfer/w3`) and
-1.03 w2 (`transfer/w2`).
+1.03 w2 (`transfer/w2`). The last column marks the bases whose period-one branches were continued at the original
+frequency, with stability and an audit of every bifurcation candidate.
 
 ## Layout
 
@@ -64,7 +65,7 @@ The full model is `FULL`. The three forcing frequencies are 2.05 w1 (original; `
 | `src/continuation/` | continuation and event audit of U12a, MT12, MD12 and POD12 (`drive12.py`) and their event scoring (`score_events12.py`) |
 | `src/scoring/` | census scoring with the study rules (`score_census12.py`, `score_ladder.py`, `score_variants.py`) and optional diagnostics (`review_checks.py`) |
 | `src/comparators_sod/` | SOD bases (`build_sod.py`) and exchange bases (`build_hybrids.py`); their census (`run_new_units.py`); the frequency-selection probe of the full model (`probe_full.py`); the census at the two further frequencies (`run_transfer.py`); scoring (`score_new_units.py`, `score_transfer.py`, `response_class_breakdown.py`, `stability_compare.py`); continuation of SOD12 and the exchange bases (`setup_shadow.py`, `drive_swaps.py`) |
-| `src/comparators_apriori/` | bases built from the model (`build_apriori.py`, `build_apriori2.py`, `build_apriori3.py`); their census at the three frequencies (`run_apriori*.py`); scoring (`score_apriori.py`, `score_apriori_transfer.py`, `score_apriori_ladder.py`); leverage map (`locate_nonlinearity.py`), share of the motion carried by the shapes (`motion_share.py`), force representation over all bases (`force_representation.py`); continuation of M9F3 and M10F2 (`setup_shadow_apriori.py`, `drive_apriori.py`) |
+| `src/comparators_apriori/` | bases built from the model (`build_apriori.py`, `build_apriori2.py`, `build_apriori3.py`); their census at the three frequencies (`run_apriori*.py`); scoring (`score_apriori.py`, `score_apriori_transfer.py`, `score_apriori_ladder.py`); leverage map (`locate_nonlinearity.py`), share of the motion carried by the shapes (`motion_share.py`), force representation over all bases (`force_representation.py`); continuation of M9F3 and M10F2 (`setup_shadow_apriori.py`, `drive_apriori.py`) and of FP12, CB12 and M10S2 (`setup_shadow_apriori2.py`, `drive_apriori2.py`) |
 | `src/distributed_probe/` | the distributed-nonlinearity probe cited under Limitations (`dist_systems.py`, `probe_step1.py`, `probe_score.py`; `probe_step2.py` and `probe_step3.py` are the later steps, which its stopping rule did not reach) |
 | `src/manuscript/` | macro, table and figure generators (`export_*.py`, `plot_*.py`, `portrait_strobe_check.py`, `check_jacobian_P12.py`), the identity checks (`check_kb_identity.py`, `check_family_members.py`), the TikZ source of the chain schematic (`chain_schematic.tex`) and a reference-ordering tool for the manuscript source (`order_references.py`) |
 | `tools/` | `check_reproduction.py` (headline numbers from the stored records), `verify_manifest.py` (data checksums) |
@@ -140,6 +141,7 @@ below 12.
 | continuation, U12a, MT12, MD12, POD12 | `STUDY_ROOT=<copy of data/study> python src/continuation/drive12.py` | 5.6 h wall on 4 workers |
 | continuation, SOD12 and exchange bases | `python src/comparators_sod/setup_shadow.py`, then `drive_swaps.py` | 1.7 h wall on 2 workers |
 | continuation, M9F3 and M10F2 | `python src/comparators_apriori/setup_shadow_apriori.py`, then `drive_apriori.py` | 0.5 h wall on 2 workers |
+| continuation, FP12, CB12 and M10S2 | after `setup_shadow_apriori.py`: `python src/comparators_apriori/setup_shadow_apriori2.py`, then `drive_apriori2.py` | 0.3 h wall on 3 workers |
 | distributed probe census | `python src/distributed_probe/probe_step1.py FPU` (and `FND`) | 8.8 CPU-h for both |
 
 `tools/check_reproduction.py` does the following:
@@ -147,7 +149,9 @@ below 12.
 - rebuilds the ladder bases;
 - rescores the stored census and transfer records with the engine's rules and recomputes tau and the spurious aperiodic counts
   of M9F3, M10F2, FP12, U12a, MD12, M10S2 and CB12 at the three frequencies;
-- recomputes the event-candidate matching of M9F3 from its stored continuation and audit;
+- recomputes the event-candidate matching of M9F3, FP12, CB12 and M10S2 from their stored continuations and audits, and
+  the fraction of the amplitude grid on which each agrees with the full model on the existence of a stable period-one
+  response;
 - recomputes the leverage of mass 29 for U12a, MD12, MT12, POD12, SOD12, FP12 and CB12;
 - runs the Kumar-Burton and family-member identity checks;
 - compares every value with the macro that `export_arc_U12.py` writes from the stored score files.

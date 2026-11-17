@@ -24,7 +24,9 @@ def sci(x, d=2):
 # ---- FULL denominators (identical for all units) ----
 for key, name in [('raw_full', 'EvFullRaw'), ('refined_full', 'EvFullRefined'), ('refined_common', 'EvSharedFull'), ('raw_common', 'EvSharedFullRaw')]:
     vals = {E[u][key]['n_events_full'] for u in UNITS.values()}; assert len(vals) == 1; mac(name, str(vals.pop()))
-mac('EvSharedAmax', f"{ev['common_main_range'][1]:.1f}")
+import math
+_cm = ev['common_main_range'][1]; mac('EvSharedAmax', f"{math.floor(_cm * 100) / 100:.2f}")   # shared range 0.1 <= A < end of the full main trace
+assert float(M['EvSharedAmax']) <= _cm and _cm - float(M['EvSharedAmax']) < 0.01
 for k, u in UNITS.items():
     mac('EvMatch' + k, str(E[u]['refined_full']['matched'])); mac('EvUnmatched' + k, str(E[u]['refined_full']['unmatched']))
     mac('EvShared' + k, str(E[u]['refined_common']['matched'])); mac('EvSharedUnmatched' + k, str(E[u]['refined_common']['unmatched']))
@@ -35,6 +37,10 @@ gapfree = all(not E[u]['gaps'] for u in UNITS.values())
 assert gapfree
 mac('NgapFree', str(sum(1 for u in UNITS.values() if not E[u]['gaps'])))
 
+# ---- full-model reference audit ----
+fa = json.load(open(SH / 'results/event_audit/FULL/summary.json')); ff = [r for r in fa if r['status'] != 'audited']
+mac('AuditBracketsFull', str(len(fa))); mac('AuditFailedFull', str(len(ff)))
+assert len(ff) == 1; mac('AuditFailFullA', f"{min(e['A'] for e in ff[0]['original_events']):.1f}")
 # ---- event audit statistics (definitions of the study's export code) ----
 audits = []
 for u in UNITS.values():
@@ -77,7 +83,8 @@ cyc = tp[i0:i0 + per]; assert np.allclose(tp[i0:i0 + 5 * per], np.tile(cyc, 5), 
 mac('MDloopSeed', f"{b['start']['A']:.2f}"); mac('MDloopSegments', str(b['segment_count']))
 assert b['termination'] == 'segment_limit'
 lo = A[idx[np.where(tp < 200)[0][0]]:]
-mac('MDloopAmin', f"{lo.min():.1f}"); mac('MDloopAmax', f"{lo.max():.1f}")
+mac('MDloopAmin', f"{cyc.min():.1f}"); mac('MDloopAmax', f"{cyc.max():.1f}")   # turning points of the repeated loop
+assert abs(cyc.max() - lo.max()) < 0.05 and lo.min() < cyc.min()   # the approach dips below the loop once
 mac('MDloopTurns', ', '.join(f"{x:.1f}" for x in cyc)); mac('MDloopCycles', str((len(tp) - i0) // per))
 fails = [(r['branch'], [e['A'] for e in r['original_events']]) for r in json.load(open(SH / 'results/event_audit/MD12/summary.json')) if r['status'] != 'audited']
 assert len(fails) == 2
@@ -114,12 +121,12 @@ mt = [t for t in sd['traces'] if t[0] == 'main'][0]; assert mt[3] == 'segment_li
 assert abs(mt[2] - sd['gaps'][0][0]) < 0.1
 assert all(not SE[u]['gaps'] for u in ('U12a', 'MDu84', 'MDu40'))
 AE = json.load(open(PT.PB / 'apriori_comparator_2026-11-16' / 'apriori_event_scores.json'))['units']
-for fk, nm in (('KRY12b', 'M9F3'), ('KRY12a', 'M10F2')):
+for fk, nm in (('KRY12b', 'M9F3'), ('KRY12a', 'M10F2'), ('LP12', 'FP12'), ('CB12', 'CB12'), ('MC12', 'M10S2')):
     e = AE[fk]; assert not e['gaps']
     rows.append(f"{nm} & {e['refined_full']['matched']} & {e['refined_full']['unmatched']} & {e['refined_common']['matched']} & {e['refined_common']['unmatched']} & {e['audit']['brackets']} & {e['audit']['failed']}\\\\")
 rows.append(f"SOD12 & {sd['refined_full']['matched']} & {sd['refined_full']['unmatched']} & -- & -- & {sd['audit']['brackets']} & {sd['audit']['failed']}\\\\")
 # row order of the other tables: explicit shapes, decay-record union, then the standard bases
-_ORD = ['M9F3', 'M10F2', 'U12a', 'MD12', 'POD12', 'SOD12', 'MT12']
+_ORD = ['M9F3', 'M10F2', 'FP12', 'U12a', 'MD12', 'M10S2', 'CB12', 'POD12', 'SOD12', 'MT12']
 _head = [r for r in rows if r.split(' & ')[0] not in _ORD]; _body = {r.split(' & ')[0]: r for r in rows if r.split(' & ')[0] in _ORD}
 assert sorted(_body) == sorted(_ORD) and len(_head) + len(_body) == len(rows)
 rows = _head + [_body[k] for k in _ORD]

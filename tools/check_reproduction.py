@@ -6,7 +6,9 @@
  3. Census agreement tau and spurious aperiodic counts of M9F3, M10F2, FP12, U12a, MD12, M10S2 and CB12 at the
     three forcing frequencies, scored here from the stored census and transfer records with the engine's rules,
     against the macros written by src/manuscript/export_arc_U12.py from the stored score files.
- 4. Event-candidate matching of M9F3 (refined, whole range), recomputed from the stored continuation and audit.
+ 4. Event-candidate matching of M9F3, FP12, CB12 and M10S2 (refined, whole range), recomputed from the stored
+    continuations and audits, and the fraction of the amplitude grid on which each of these reduced models agrees
+    with the full model on the existence of a stable period-one response.
  5. Leverage of the spring mass for U12a, MD12, MT12, POD12, SOD12, FP12 and CB12, from the stored bases.
  6. The Kumar-Burton identity and the family-member identity (src/manuscript/check_kb_identity.py,
     check_family_members.py).
@@ -41,9 +43,13 @@ EVENTS = r"""
 import json, sys, numpy as np
 sys.path.insert(0, sys.argv[1]); import paths as PT; sys.path.insert(0, str(PT.ENGINE_CODE))
 import engine as e, analyze_results as AR
-cen = {u: AR.census(u) for u in ('FULL', 'KRY12b')}; rb = {u: AR.refined_branchlist(u) for u in cen}
-ref = AR.reference(cen['FULL'], rb['FULL']); s = AR.score(cen['KRY12b'], ref, rb['KRY12b'], min(e.GRID), max(e.GRID))
-print(json.dumps(dict(matched=s['n_events_matched'], unmatched=s['n_unmatched'], n_full=s['n_events_full'])))
+units = sys.argv[2].split(',')
+cen = {u: AR.census(u) for u in ['FULL'] + units}; rb = {u: AR.refined_branchlist(u) for u in cen}
+ref = AR.reference(cen['FULL'], rb['FULL']); res = {}
+for u in units:
+    s = AR.score(cen[u], ref, rb[u], min(e.GRID), max(e.GRID))
+    res[u] = dict(matched=s['n_events_matched'], unmatched=s['n_unmatched'], n_full=s['n_events_full'])
+print(json.dumps(res))
 """
 
 with tempfile.TemporaryDirectory() as tmp:
@@ -85,7 +91,7 @@ with tempfile.TemporaryDirectory() as tmp:
             ok = f'{tau:.3f}' == M['ArcTau' + k + z] and str(spur) == M['ArcSp' + k + z]
             check(f'census {name} {tag}', ok, f'tau {tau:.3f} (macro {M["ArcTau" + k + z]}), spurious {spur} (macro {M["ArcSp" + k + z]})')
 
-    # 4: event matching of M9F3 in a temporary study tree built from the stored records
+    # 4: event matching of M9F3, FP12, CB12, M10S2 in a temporary study tree built from the stored records
     tree = Path(tmp) / 'events_tree'; (tree / 'results/census').mkdir(parents=True)
     sh = PT.APRIORI / 'shadow_apriori'
     for f in sh.iterdir():
@@ -93,12 +99,30 @@ with tempfile.TemporaryDirectory() as tmp:
     for f in (sh / 'results').iterdir():
         if f.is_file(): os.symlink(f, tree / 'results' / f.name)
     for d in ('continuation', 'event_audit'): os.symlink(sh / 'results' / d, tree / 'results' / d)
-    os.symlink(PT.CENSUS / 'FULL', tree / 'results/census/FULL'); os.symlink(PT.APRIORI / 'census/KRY12b', tree / 'results/census/KRY12b')
+    EVU = {'M9F3': ('KRY12b', 'Fthree'), 'FP12': ('LP12', 'FP'), 'CB12': ('CB12', 'CB'), 'M10S2': ('MC12', 'Stwo')}
+    os.symlink(PT.CENSUS / 'FULL', tree / 'results/census/FULL')
+    for stored, _ in EVU.values(): os.symlink(PT.APRIORI / 'census' / stored, tree / 'results/census' / stored)
     ev = Path(tmp) / 'events.py'; ev.write_text(EVENTS)
-    _, txt = run(ev, out, {'STUDY_ROOT': str(tree)}, args=(str(PT.SRC),))
-    r = json.loads(txt.strip().splitlines()[-1])
-    check('events M9F3', str(r['matched']) == M['EvMatchFthree'] and str(r['unmatched']) == M['EvUnmatchedFthree'],
-          f"{r['matched']} of {r['n_full']} matched, {r['unmatched']} unmatched (macros {M['EvMatchFthree']}, {M['EvUnmatchedFthree']})")
+    _, txt = run(ev, out, {'STUDY_ROOT': str(tree)}, args=(str(PT.SRC), ','.join(s_ for s_, _ in EVU.values())))
+    res = json.loads(txt.strip().splitlines()[-1])
+    for name, (stored, k) in EVU.items():
+        r = res[stored]
+        check('events ' + name, str(r['matched']) == M['EvMatch' + k] and str(r['unmatched']) == M['EvUnmatched' + k],
+              f"{r['matched']} of {r['n_full']} matched, {r['unmatched']} unmatched (macros {M['EvMatch' + k]}, {M['EvUnmatched' + k]})")
+    # stable period-one existence on the amplitude grid of the stability comparison
+    STC = json.load(open(PT.SOD / 'stability_compare.json')); lo, hi, ng = STC['grid']; grid = np.geomspace(lo, hi, int(ng))
+    def stable_on_grid(brs):
+        st = np.zeros(len(grid), bool)
+        for b in brs:
+            A_ = np.asarray(b['A'], float); s_ = np.asarray(b['stable'], bool)
+            for i in range(len(A_) - 1):
+                if s_[i] and s_[i + 1]: st |= (grid >= min(A_[i], A_[i + 1])) & (grid <= max(A_[i], A_[i + 1]))
+        return st
+    CP = sh / 'results/continuation'; stF = stable_on_grid(pickle.load(open(CP / 'FULL/continuation.pkl', 'rb'))['branches'])
+    for name, (stored, k) in EVU.items():
+        st = stable_on_grid(pickle.load(open(CP / stored / 'continuation.pkl', 'rb'))['branches'])
+        agree = float((st == stF).mean())
+        check('stable P1 ' + name, f'{agree:.3f}' == M['StabAgree' + k], f'agreement {agree:.3f} on {len(grid)} amplitudes (macro {M["StabAgree" + k]})')
 
     # 5: leverage of mass 29
     L = np.load(PT.DATA / 'ladder_bases.npz'); SB = np.load(PT.SOD / 'sod_bases.npz'); B3 = np.load(PT.APRIORI / 'apriori_bases3.npz')

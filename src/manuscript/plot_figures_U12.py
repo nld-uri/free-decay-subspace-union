@@ -25,7 +25,17 @@ NU = json.load(open(SODD / 'new_unit_scores.json'))
 def census_dir(u): return SODD / 'census' / u if u == 'SOD12' else BUN / 'census12' / u
 proto = json.load(open(ST / 'protocol.json')); GRID = np.array(proto['grid'])
 
+def assert_inside(fig):
+    """Every plotted data point of every panel lies inside the axes limits (no silently clipped marker)."""
+    for ax in fig.axes:
+        (x0, x1), (y0, y1) = sorted(ax.get_xlim()), sorted(ax.get_ylim())
+        pts = [np.column_stack(l.get_data()).astype(float) for l in ax.get_lines() if l.get_transform() == ax.transData]
+        pts += [np.asarray(c.get_offsets(), float) for c in ax.collections if c.get_offset_transform() == ax.transData and len(c.get_offsets())]
+        for P in pts:
+            P = P[np.all(np.isfinite(P), 1)]
+            if len(P): assert P[:, 0].min() >= x0 and P[:, 0].max() <= x1 and P[:, 1].min() >= y0 and P[:, 1].max() <= y1, (ax.get_title(), ax.get_ylabel(), P[:, 0].min(), P[:, 0].max(), x0, x1, P[:, 1].min(), P[:, 1].max(), y0, y1)
 def finish(fig, name, tight=True):
+    assert_inside(fig)
     pp.latexify(fig)
     if tight: fig.tight_layout()
     fig.savefig(OUT / (name + '.pdf')); fig.savefig(OUT / (name + '.png'), dpi=200); plt.close(fig)
@@ -113,7 +123,7 @@ for ax, (kk, u) in zip(axes, UNITS.items()):
             for stab, ls in [(True, '-'), (False, '--')]:
                 y = np.where(br['stable'] == stab, br['amp'], np.nan)
                 ax.plot(br['A'], y, color=col, ls=ls, lw=.5)
-    ax.set_xscale('log'); ax.set_xlim(.08, GRID[-1] * 1.25); ax.set_ylabel('$x_{29}$ (strobe)')
+    ax.set_xscale('log'); ax.set_xlim(.07, GRID[-1] * 1.25); ax.set_ylabel('$x_{29}$ (strobe)')
     ax.set_title(f'{u} (color) and full model (black)', loc='left'); ax.grid(alpha=.15)
 axes[-1].set_xlabel('Forcing amplitude $A$'); finish(fig, 'census_P12')
 
@@ -176,7 +186,7 @@ for ax, (kk, u) in zip(axes, UNITS.items()):
             y = np.max(np.abs(br['mult']), axis=1) - 1
             ax.plot(br['A'], y, color=col, lw=lw, label=(u if name == u else 'full model') if k == 0 else None)
     ax.axhline(0, color='0.5', lw=.6); ax.set_xscale('log'); ax.set_yscale('symlog', linthresh=.02)
-    ax.set_xlim(.08, GRID[-1] * 1.25); ax.set_ylabel(r'$\max_j|\mu_j|-1$'); ax.grid(alpha=.15)
+    ax.set_xlim(.07, GRID[-1] * 1.25); ax.set_ylabel(r'$\max_j|\mu_j|-1$'); ax.grid(alpha=.15)
     ax.legend(fontsize=7, frameon=False, loc='upper left', ncol=2)
 axes[-1].set_xlabel('Forcing amplitude $A$'); finish(fig, 'continued_stability')
 

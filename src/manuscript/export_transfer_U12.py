@@ -114,6 +114,12 @@ for tag, lab in (('w3', r'$1.03\,\omega_3$'), ('w2', r'$1.03\,\omega_2$')):
     for i, u in enumerate(UN):
         th = [np.mean([r['score'] for r in T[tag][u]['rows'] if r['ic'] == h]) for h in HI]; best[u] = th
         rows.append(f"{lab if i == 0 else ''} & {u} & " + " & ".join(f"{t:.3f}" for t in th) + r"\\")
+    AT = json.load(open(PB / 'apriori_comparator_2026-11-16' / 'apriori_transfer_scores.json'))
+    for u, fk in (('M9F3', 'KRY12b'), ('M10F2', 'KRY12a'), ('FP12', 'LP12'), ('M10U2', 'SHB12'), ('M10S2', 'MC12'), ('CB12', 'CB12')):
+        cnt = [sum(r['ic'] == h for r in AT[tag][fk]['rows']) for h in HI]; assert cnt == [51] * 5, (u, cnt)
+        th = [np.mean([r['score'] for r in AT[tag][fk]['rows'] if r['ic'] == h]) for h in HI]
+        assert abs(np.mean(th) - AT[tag][fk]['tau']) < 1e-9
+        rows.append(f" & {u}$^{{*}}$ & " + " & ".join(f"{t:.3f}" for t in th) + r"\\")
     rows.append(r"\addlinespace" if tag == 'w3' else r"\bottomrule")
     nlead = sum(all(best['U12a'][k] >= best[u][k] for u in ALT) for k in range(5))
     mac('TrHistLead' + FQ[tag], WORD[nlead]); mac('TrHistLeadN' + FQ[tag], str(nlead))

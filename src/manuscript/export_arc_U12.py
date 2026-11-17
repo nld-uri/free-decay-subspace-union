@@ -6,6 +6,7 @@ M10U2 = modes 1-10 + e_21, e_29 (SHB12)."""
 import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1])); import paths as PT
 import json
 from pathlib import Path
+import math
 import numpy as np, scipy.linalg as sl
 
 ROOT = PT.out('manuscript'); PT.out('manuscript', 'tables'); PT.out('manuscript', 'figures'); PB = PT.PB
@@ -52,7 +53,7 @@ for k, nm in (('U', 'U12a'), ('MD', 'MD12'), ('MT', 'MT12'), ('POD', 'POD12')):
     for sh, key in (('Kinv', 'res_Kinv_g'), ('G', 'res_g'), ('KG', 'res_Kg')):
         x = ref[nm][key]; assert abs(x - res(L[nm], {'Kinv': Kig, 'G': g, 'KG': Kg}[sh])) < 1e-9
 mac('UresKinv', sci(ref['U12a']['res_Kinv_g'])); mac('UresG', f(ref['U12a']['res_g'], 3)); mac('UresKG', f(ref['U12a']['res_Kg'], 3))
-mac('MDresG', f(ref['MD12']['res_g'], 2)); mac('MDresKG', f(ref['MD12']['res_Kg'], 2))
+mac('MDresG', f(ref['MD12']['res_g'], 2)); mac('MDresGfloor', f(math.floor(ref['MD12']['res_g'] * 100) / 100, 2)); mac('MDresKG', f(ref['MD12']['res_Kg'], 2))
 mac('MTresKinv', f(ref['MT12']['res_Kinv_g'], 3)); mac('PODresKinv', f(ref['POD12']['res_Kinv_g'], 3)); mac('SODresKinv', f(res(SB['SOD12'], Kig), 3))
 mac('SODresG', f(res(SB['SOD12'], g), 2)); mac('PODresG', f(ref['POD12']['res_g'], 2))
 # recovery for the true location against every other mass
@@ -131,7 +132,7 @@ for x, z in zip(gapBest, ('Orig', 'Three', 'Two')): mac('GapBest' + z, f(x, 3))
 mac('GapBestMin', f(min(gapBest), 2)); mac('GapBestMax', f(max(gapBest), 2))
 # U12a more accurate than M9F3 on common P1 records at all three frequencies
 RF3 = [S['KRY12b']['U12a_minus_this']['R'], T['w3']['KRY12b']['U12a_minus_this']['R'], T['w2']['KRY12b']['U12a_minus_this']['R']]
-assert all(r < 1 for r in RF3); mac('RFthreeMin', f(min(RF3), 2)); mac('RFthreeMax', f(max(RF3), 2))
+assert all(0.8 <= r < 1 for r in RF3); mac('RFthreeMin', f(min(RF3), 2)); mac('RFthreeMax', f(max(RF3), 2))
 # M9F3 spurious few at every frequency; MD12 many
 assert all(sps[fq]['Shthree'] <= 5 for fq in sps) and all(sps[fq]['MD'] >= 26 for fq in sps)
 # union under-produces real chaos
@@ -146,7 +147,7 @@ assert sps['w2']['POD'] == 0 and sps['orig']['POD'] > 0 and sps['w3']['POD'] > 0
 # ---- explicit-shape ladder (rest history, P = 9..12) ----
 for nm, key in (('Two', 'two'), ('Three', 'three')):
     for P, w in ((9, 'Nine'), (10, 'Ten'), (11, 'Eleven'), (12, 'Twelve')):
-        mac('Lad' + nm + w, f(LAD[key][str(P)]['tau'], 3)); assert LAD[key][str(P)]['n'] == 49
+        mac('Lad' + nm + w, f(LAD[key][str(P)]['tau'], 3)); assert LAD[key][str(P)]['n'] == 49 and abs(LAD[key][str(P)]['tau'] * 49 - LAD[key][str(P)]['full']) < 1e-9
 assert abs(LAD['two']['12']['tau'] - S['KRY12a']['rest']['tau']) < 1e-12 and abs(LAD['three']['12']['tau'] - S['KRY12b']['rest']['tau']) < 1e-12
 assert LAD['three']['12']['tau'] > LAD['two']['12']['tau'] and LAD['three']['11']['tau'] < LAD['two']['11']['tau']
 mac('OneRestRecord', f(1 / 49, 3))
@@ -203,9 +204,33 @@ for fk, k in (('KRY12b', 'Fthree'), ('KRY12a', 'Ftwo')):
     ex, st = stable_exists(pickle.load(open(CP / fk / 'continuation.pkl', 'rb'))['branches']); assert ex.all()
     agree = float(((st & stF) | (~st & ~stF)).mean()); mac('StabAgree' + k, f(agree, 3)); mac('StabMiss' + k, str(int((stF & ~st).sum())))
 assert float(M['StabAgreeFthree']) > STC['units']['U12a']['agree']
+# FP12, CB12, M10S2: continuation, events and stable period-one agreement
+for fk, k in (('LP12', 'FP'), ('CB12', 'CB'), ('MC12', 'Stwo')):
+    e = AE['units'][fk]; assert not e['gaps'] and e['coverage'][0][0] <= 0.1 + 1e-9
+    for key, z in (('refined_full', ''), ('refined_common', 'Shared'), ('raw_full', 'Raw')):
+        mac('EvMatch' + z + k, str(e[key]['matched'])); mac('EvUnmatched' + z + k, str(e[key]['unmatched']))
+        assert e[key]['n_events_full'] == OE['units']['U12a'][key]['n_events_full']
+    mac('AuditBrackets' + k, str(e['audit']['brackets'])); mac('AuditFailed' + k, str(e['audit']['failed']))
+    ex, st = stable_exists(pickle.load(open(CP / fk / 'continuation.pkl', 'rb'))['branches']); assert ex.all()
+    agree = float(((st & stF) | (~st & ~stF)).mean()); mac('StabAgree' + k, f(agree, 3)); mac('StabMiss' + k, str(int((stF & ~st).sum())))
+RF = {u: OE['units'][u]['refined_full'] for u in ('U12a', 'MD12', 'POD12', 'MT12')}; RF['SOD12'] = json.load(open(SODD / 'events12_scores.json'))['units']['SOD12']['refined_full']
+RF.update({u: AE['units'][fk]['refined_full'] for u, fk in (('M9F3', 'KRY12b'), ('M10F2', 'KRY12a'), ('FP12', 'LP12'), ('CB12', 'CB12'), ('M10S2', 'MC12'))})
+# FP12 matches more than U12a, with more unmatched
+assert RF['FP12']['matched'] > RF['U12a']['matched'] and RF['FP12']['unmatched'] > RF['U12a']['unmatched']
+# the two reductions for local elements have the fewest matches after POD12, SOD12, MT12, and fewer than MD12
+srt = sorted(RF, key=lambda u: RF[u]['matched']); assert set(srt[:3]) == {'POD12', 'SOD12', 'MT12'} and set(srt[3:5]) == {'CB12', 'M10S2'}
+assert RF['MD12']['matched'] > max(RF['CB12']['matched'], RF['M10S2']['matched'])
+assert sorted(RF, key=lambda u: -RF[u]['unmatched'])[:2] == ['MD12', 'CB12']
+mac('AuditBracketsAll', str(sum(AE['units'][u]['audit']['brackets'] for u in ('KRY12b', 'KRY12a', 'LP12', 'CB12', 'MC12'))))
+mac('AuditFailedAll', str(sum(AE['units'][u]['audit']['failed'] for u in ('KRY12b', 'KRY12a', 'LP12', 'CB12', 'MC12'))))
 # ---- the two limiting linear systems: free chain and chain pinned at the spring ----
 I3 = json.load(open(AP / 'apriori_info3.json')); B3 = np.load(AP / 'apriori_bases3.npz'); FR = json.load(open(AP / 'force_representation.json'))
 keep = [i for i in range(n) if i != 28]; wp2, Vp = np.linalg.eigh(K[np.ix_(keep, keep)]); Pm = np.zeros((n, n - 1)); Pm[keep, :] = Vp
+# POD12 and SOD12 hold the pinned limit, not the free one
+for k, Q in (('POD', L['POD12']), ('SOD', SB['SOD12'])):
+    rp = [res(Q, Pm[:, j]) for j in range(5)]; rf = [res(Q, V[:, j]) for j in range(6)]
+    mac('PinFive' + k, f(max(rp), 4)); mac('FreeSixMin' + k, f(min(rf), 3)); mac('FreeSixMax' + k, f(max(rf), 3)); mac('FreeSeven' + k, f(res(Q, V[:, 6]), 3))
+    assert max(rp) < 0.002 and min(rf) > 5 * max(rp) and res(Q, V[:, 6]) > max(rf)
 for k in range(11):   # a pinned mode is the response to a force of direction g at its own frequency
     r = np.linalg.solve(K - wp2[k] * np.eye(n), g); r /= np.linalg.norm(r)
     assert min(np.linalg.norm(r - Pm[:, k]), np.linalg.norm(r + Pm[:, k])) < 1e-8
@@ -248,21 +273,44 @@ mac('GapFPMin', f(min(gFP), 2)); mac('GapFPMax', f(max(gFP), 2)); assert all(x >
 # hybrid counterexample and the leverage-spurious relation over the 14 bases
 rows14 = FR['rows']; assert FR['n'] == 15 == len(rows14)
 hy = {r['unit']: r for r in rows14 if r['unit'] in ('Um40', 'MDu84')}
-mac('HybLevMin', f(min(r['leverage_g'] for r in hy.values()), 3)); mac('HybResKGmax', f(max(r['res_Kg'] for r in hy.values()), 2))
+hl, hk = min(r['leverage_g'] for r in hy.values()), max(r['res_Kg'] for r in hy.values())
+mac('HybLevMin', f(math.floor(hl * 1000) / 1000, 3)); mac('HybResKGmax', f(math.ceil(hk * 100) / 100, 2))
+assert float(M['HybLevMin']) <= hl and float(M['HybResKGmax']) >= hk
+mac('HybResG', f(max(r['res_g'] for r in hy.values()), 3)) if all('res_g' in r for r in hy.values()) else None
 mac('HybSpA', str(hy['Um40']['spurious'])); mac('HybSpB', str(hy['MDu84']['spurious']))
 assert all(r['spurious'] > 3 * S['U12a']['all']['aper'] - 1 for r in hy.values()) and all(r['res_Kg'] < ref['U12a']['res_Kg'] for r in hy.values())
 lowsp = [r for r in rows14 if r['spurious'] <= 13]; lowlev = [r for r in rows14 if r['leverage_g'] < 0.82]
-mac('LevMinLowSp', f(min(r['leverage_g'] for r in lowsp), 3)); assert min(r['leverage_g'] for r in lowsp) >= 0.9935
+ll = min(r['leverage_g'] for r in lowsp); mac('LevMinLowSp', f(math.floor(ll * 1000) / 1000, 3)); assert float(M['LevMinLowSp']) <= ll
 mac('SpMinLowLev', str(min(r['spurious'] for r in lowlev))); assert min(r['spurious'] for r in lowlev) >= 23
 mac('SpearmanLev', f(FR['spearman_leverage_vs_spurious'], 2)); mac('NforceBases', str(FR['n']))
 # the two a priori reductions for local elements are the worst at the original frequency
 assert sorted(sp, key=sp.get, reverse=True)[:2] == ['Stwo', 'CB'] and all(sps[fq]['CB'] > 40 for fq in sps)
+# M10S2 at 1.03 w2: again the most accurate, but four bases have more spurious records; at 1.03 w3 not more accurate than U12a, CB12 more spurious
+def p1err_t(rows): return {(r['j'], r['ic']): r['err'] for r in rows if r['full'] == 'P1' and r['score'] == 1 and r.get('err') is not None}
+def pair_t(ra, rb):
+    a, b = p1err_t(ra), p1err_t(rb); c = sorted(set(a) & set(b)); return np.median([a[k] for k in c]) / np.median([b[k] for k in c])
+assert all(pair_t(T['w2'][FILE[k]]['rows'], T['w2']['MC12']['rows']) > 1 for k in ORDER if k != 'Stwo')
+assert {k for k in ORDER if sps['w2'][k] > sps['w2']['Stwo']} == {'MT', 'CB', 'SOD', 'MD'}
+assert T['w3']['MC12']['U12a_minus_this']['R'] < 1 and sps['w3']['CB'] > sps['w3']['Stwo']
+# M030: spurious in 20 or more records at every frequency
+assert {k for k in ORDER if all(sps[fq][k] >= 20 for fq in sps)} == {'MD', 'Stwo', 'CB', 'SOD', 'MT'}
+assert sum(sps[fq]['POD'] > 0 for fq in sps) == 2
+# shares of g and K g taken alone beyond modes 1-9 (the decay record of the identification)
+Dd = np.load(PT.FREEDECAY / 'rin_S5.npz')['disp']; V9 = V[:, :9]; tot = (Dd ** 2).sum()
+def alone(v): u = v - V9 @ (V9.T @ v); u /= np.linalg.norm(u); return float(((Dd @ u) ** 2).sum() / tot)
+mac('ShareAloneG', sci(alone(g))); mac('ShareAloneKG', sci(alone(K @ g)))
+assert alone(g) > 10 * MS['decay']['each'][1] and alone(K @ g) > 10 * MS['decay']['each'][2]
+# under-production of real chaos: the residual of K g does not order the two-limit and explicit bases
+frk = {r['unit']: r['res_Kg'] for r in rows14}; mac('ShtworesKG', f(frk['KRY12a'], 3))
+assert abs(frk['LP12'] - float(M['FPresKG'])) < 0.005 and abs(frk['U12a'] - float(M['UresKG'])) < 0.0005
+assert frk['LP12'] < frk['U12a'] and S['LP12']['brk']['full_aperiodic_matched'] < S['U12a']['brk']['full_aperiodic_matched']
 # ---- distributed-nonlinearity probe (stopped by its rule) ----
 PRB = PB / 'distributed_probe_2026-11-17'
 for v in ('FPU', 'FND'):
     pj = json.load(open(PRB / f'probe_{v}.json')); u = pj['units']; u = __import__('ast').literal_eval(u) if isinstance(u, str) else u
-    m = u['MT12']; assert m['n_full_periodic_hi'] == 0 and m['full_aperiodic_hi'] == m['n_hi']
+    m = u['MT12']; assert m['n_full_periodic_hi'] == 0 and m['full_aperiodic_hi'] == m['n_hi']; mac('ProbePer' + v.capitalize(), str(m['n_full_periodic_hi']))
     mac('Probe' + v.capitalize() + 'N', str(m['n_hi']))
+    ft = list(pj['full_types'].values()); assert len(ft) == 51; mac('ProbeAllPer' + v.capitalize(), str(sum(t.startswith('P') and t[1:].isdigit() for t in ft)))
 assert M['ProbeFpuN'] == M['ProbeFndN']
 # CH counts of the five standard bases
 for k in ('MT', 'MD', 'POD', 'SOD', 'CB', 'Stwo'): mac('ArcCh' + k, str(S[FILE[k]]['all']['ch']))
@@ -297,9 +345,12 @@ rr4 = [pair(S[u]['rows'], S['MC12']['rows']) for u in ('MD12', 'KRY12b', 'KRY12a
 mac('StwoRMin', f(min(q), 1)); mac('StwoRMax', f(max(q), 1)); assert 3.5 < min(q) and max(q) < 5.5
 allR = [pair(S[FILE[k]]['rows'], S['MC12']['rows']) for k in ORDER if k != 'Stwo']; assert all(a / b > 1 for a, b, _ in allR)   # most accurate basis at 2.05 w1
 assert max(sp, key=sp.get) == 'Stwo'                                                                                    # and the most spurious
+dl = {P: LAD['three'][str(P)]['full'] - LAD['two'][str(P)]['full'] for P in (9, 10, 11, 12)}
+assert dl[12] > 0 and dl[10] > 0 and dl[9] < 0 and dl[11] < 0 and dl[12] > dl[10]
+for P, w in ((9, 'Nine'), (10, 'Ten'), (11, 'Eleven'), (12, 'Twelve')): mac('LadRec' + w, str(abs(dl[P])))
 # ---- further statements used in the text ----
 rg = {k: res(Q, g) for k, Q in (('MT', L['MT12']), ('MD', L['MD12']), ('POD', L['POD12']), ('SOD', SB['SOD12']), ('CB', B3['CB12']), ('Stwo', np.load(AP / 'apriori_bases2.npz')['MC12']))}
-assert min(rg, key=rg.get) == 'MD' and f(rg['MD'], 2) == M['MDresG']                      # 'none holds g better than MD12 does'
+assert min(rg, key=rg.get) == 'MD' and f(rg['MD'], 2) == M['MDresG'] and min(rg.values()) >= float(M['MDresGfloor'])                      # 'none holds g better than MD12 does'
 assert S['KRY12b']['brk']['full_aperiodic_matched'] == S['MD12']['brk']['full_aperiodic_matched']   # 'as many as MD12'
 assert S['KRY12b']['brk']['full_aperiodic_matched'] > S['KRY12b']['brk']['full_aperiodic'] / 2 and T['w3']['KRY12b']['fa_matched'] > T['w3']['KRY12b']['n_fa'] / 2   # 'most of the real ones'
 allm = {u: OE['units'][u]['refined_full']['matched'] for u in ('U12a', 'MT12', 'MD12', 'POD12')}

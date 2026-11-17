@@ -33,8 +33,17 @@ n, kg = 40, 0.0176; K = (2 + kg) * np.eye(n) - np.eye(n, k=1) - np.eye(n, k=-1)
 g = np.zeros(n); g[28] = 1
 
 def tint(c, f): return mcolors.to_hex(1 - (1 - np.array(mcolors.to_rgb(c))) * (1 - f))   # opaque blend toward white
+def assert_inside(fig):
+    """Every plotted data point of every panel lies inside the axes limits (no silently clipped marker)."""
+    for ax in fig.axes:
+        (x0, x1), (y0, y1) = sorted(ax.get_xlim()), sorted(ax.get_ylim())
+        pts = [np.column_stack(l.get_data()).astype(float) for l in ax.get_lines() if l.get_transform() == ax.transData]
+        pts += [np.asarray(c.get_offsets(), float) for c in ax.collections if c.get_offset_transform() == ax.transData and len(c.get_offsets())]
+        for P in pts:
+            P = P[np.all(np.isfinite(P), 1)]
+            if len(P): assert P[:, 0].min() >= x0 and P[:, 0].max() <= x1 and P[:, 1].min() >= y0 and P[:, 1].max() <= y1, (ax.get_title(), ax.get_ylabel(), P[:, 0].min(), P[:, 0].max(), x0, x1, P[:, 1].min(), P[:, 1].max(), y0, y1)
 def finish(fig, name):
-    pp.latexify(fig); fig.tight_layout(); fig.savefig(OUT / (name + '.pdf')); fig.savefig(OUT / (name + '.png'), dpi=200); plt.close(fig)
+    assert_inside(fig); pp.latexify(fig); fig.tight_layout(); fig.savefig(OUT / (name + '.pdf')); fig.savefig(OUT / (name + '.png'), dpi=200); plt.close(fig)
 def recs(d): return [pickle.load(open(p, 'rb'))['record'] for p in sorted(glob.glob(str(d / '*.pkl')))]
 def census_dir(u):
     if u in ('M9F3', 'M10F2', 'M10U2'): return AP / 'census' / FILE[u]
@@ -128,10 +137,10 @@ for i, u in enumerate(order):
     axs[1].plot(x + dx, spf[u], marker=MK[u], ls='none', ms=4, **kw)
 for ax, yl in zip(axs, (r'Agreement $\tau$', 'Spurious aperiodic fraction')):
     ax.set_xticks(x); ax.set_xticklabels(lab); ax.set_ylabel(yl); ax.grid(alpha=.15); ax.set_xlim(-.5, 2.5)
-axs[0].set_ylim(.45, 1.02); axs[1].set_ylim(-.03, .7)
+axs[0].set_ylim(.45, 1.02); axs[1].set_ylim(-.03, .8)
 h, l = axs[0].get_legend_handles_labels()
 fig.legend(h, l, fontsize=6.5, frameon=False, ncol=6, loc='lower center', handletextpad=.1, columnspacing=.9)
-pp.latexify(fig); fig.tight_layout(rect=(0, .13, 1, 1)); fig.savefig(OUT / 'arc_frequencies.pdf'); fig.savefig(OUT / 'arc_frequencies.png', dpi=200); plt.close(fig)
+assert_inside(fig); pp.latexify(fig); fig.tight_layout(rect=(0, .13, 1, 1)); fig.savefig(OUT / 'arc_frequencies.pdf'); fig.savefig(OUT / 'arc_frequencies.png', dpi=200); plt.close(fig)
 # ---------- A6. continued P1 traces: largest Floquet multiplier ----------
 SH = BUN / 'shadow_study/results/continuation'; CPA = AP / 'shadow_apriori/results/continuation'
 def branches(u):
@@ -146,7 +155,7 @@ for ax, u in zip(axes, ('MD12', 'U12a', 'M9F3')):
             y = np.max(np.abs(br['mult']), axis=1) - 1
             ax.plot(br['A'], y, color=col, lw=lw, label=(u if name == u else 'full model') if k == 0 else None)
     ax.axhline(0, color='black', lw=.5); ax.set_xscale('log'); ax.set_yscale('symlog', linthresh=.02)
-    ax.set_xlim(.08, GRID[-1] * 1.25); ax.set_ylabel(r'$\max_j|\mu_j|-1$'); ax.grid(alpha=.15)
+    ax.set_xlim(.07, GRID[-1] * 1.25); ax.set_ylabel(r'$\max_j|\mu_j|-1$'); ax.grid(alpha=.15)
     e = ev[u]; ax.set_title(f"{u}: {e['matched']} of {e['n_events_full']} full-model events matched, {e['unmatched']} unmatched", loc='left')
     ax.legend(fontsize=6.5, frameon=False, loc='upper left', ncol=2)
 assert (ev['M9F3']['matched'], ev['M9F3']['unmatched'], ev['U12a']['matched'], ev['MD12']['matched']) == (90, 7, 78, 60)

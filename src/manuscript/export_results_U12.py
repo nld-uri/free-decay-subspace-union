@@ -359,6 +359,7 @@ for vk, rk, nw, lab_ in order:
 rows += ["\\bottomrule", "\\end{tabular}"]
 (TAB / 'second_release.tex').write_text('\n'.join(rows) + '\n')
 mac('RelAngMin', f(min(angs), 1)); mac('RelAngMax', f(max(angs), 1))
+assert max(angs) < 3   # 'nested to within 3 deg'
 mac('RelAccAng', sci(max(relby['accepted record s=0.1, 16 windows']['angles_to_U12a_deg']), 2))
 mac('RelMDmin', f(min(dmd), 2)); mac('RelMDmax', f(max(dmd), 2))
 mac('RelPODmin', f(min(dpod), 2)); mac('RelPODmax', f(max(dpod), 2))
