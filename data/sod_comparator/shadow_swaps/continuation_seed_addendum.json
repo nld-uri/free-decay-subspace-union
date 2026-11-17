@@ -1,0 +1,15 @@
+{
+  "time": "2026-11-10 19:48:05",
+  "reason": "Projected full-model Newton guesses failed despite converged stable P1 states in the reduced census at the same fixed amplitude (CLEAN15 indices 35 and 47).",
+  "fixed_scientific_choices_unchanged": [
+    "bases and dimensions",
+    "forcing grid and frequency",
+    "initial census histories",
+    "settling/classifier/Lyapunov settings",
+    "continuation tolerances and step limits",
+    "event matching and composite score rules"
+  ],
+  "seed_recovery_rule": "Only if projected seed shooting fails, try the completed own-model up and down P1 census endpoints at the same fixed indices 35,43,47, in that order. Correct both; deduplicate numerically; trace each unresolved distinct recovered orbit in both directions. Retain every failure.",
+  "duplicate_rule": "Check nearest-amplitude point on every monotone pass within |delta logA|<=.03; same orbit requires relative state distance <1e-7 and max scaled-component distance <1e-6 after tight shooting.",
+  "return_rule": "Stop a trace on a numerically resolved return to its seed orbit after at least 20 points, with tight fixed-amplitude shooting, state distance <=1e-7 per scaled component, forward tangent cosine >.98, and Newton correction below .02 of the local chord. Report a numerical return, not a proof of an isolated component."
+}

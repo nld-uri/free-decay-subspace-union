@@ -10,5 +10,15 @@ data/ladder_rest/
 data/variant_rest/
 data/freedecay/census_scored_amp.pkl
 data/freedecay/cont_scored_amp.pkl
+data/sod_comparator/census/
+data/sod_comparator/transfer/
+data/sod_comparator/probe/
+data/sod_comparator/shadow_swaps/results/continuation/
+data/sod_comparator/shadow_swaps/results/event_audit/
+data/apriori_comparator/census/
+data/apriori_comparator/transfer/
+data/apriori_comparator/shadow_apriori/results/continuation/
+data/apriori_comparator/shadow_apriori/results/event_audit/
+data/distributed_probe/census/
 data/study/.continuation_writers.lock
 data/study/logs/

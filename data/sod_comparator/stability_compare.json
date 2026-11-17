@@ -1,0 +1,108 @@
+{
+ "grid": [
+  50.0,
+  1748.6132836925244,
+  600
+ ],
+ "full_stable_fraction": 0.6283333333333333,
+ "units": {
+  "MD12": {
+   "both": 172,
+   "full_only": 205,
+   "rom_only": 77,
+   "neither": 146,
+   "agree": 0.53,
+   "first_loss": {
+    "A": 0.31038723597380585,
+    "max_mu": 1.0007117515705792
+   },
+   "first_event": "PD",
+   "n_events_main": 129,
+   "covered": 1.0
+  },
+  "MT12": {
+   "both": 141,
+   "full_only": 236,
+   "rom_only": 76,
+   "neither": 147,
+   "agree": 0.48,
+   "first_loss": {
+    "A": 0.34979902250170425,
+    "max_mu": 1.0013835360066532
+   },
+   "first_event": "PD",
+   "n_events_main": 105,
+   "covered": 1.0
+  },
+  "POD12": {
+   "both": 247,
+   "full_only": 130,
+   "rom_only": 107,
+   "neither": 116,
+   "agree": 0.605,
+   "first_loss": {
+    "A": 54.21887191920977,
+    "max_mu": 1.274907376995441
+   },
+   "first_event": "fold",
+   "n_events_main": 41,
+   "covered": 1.0
+  },
+  "U12a": {
+   "both": 320,
+   "full_only": 57,
+   "rom_only": 14,
+   "neither": 209,
+   "agree": 0.8816666666666667,
+   "first_loss": {
+    "A": 0.3103668194860775,
+    "max_mu": 1.0007930889951304
+   },
+   "first_event": "PD",
+   "n_events_main": 77,
+   "covered": 1.0
+  },
+  "MDu84": {
+   "both": 311,
+   "full_only": 66,
+   "rom_only": 43,
+   "neither": 180,
+   "agree": 0.8183333333333334,
+   "first_loss": {
+    "A": 0.31033567503629716,
+    "max_mu": 1.0012485269689595
+   },
+   "first_event": "PD",
+   "n_events_main": 71,
+   "covered": 1.0
+  },
+  "MDu40": {
+   "both": 150,
+   "full_only": 227,
+   "rom_only": 62,
+   "neither": 161,
+   "agree": 0.5183333333333333,
+   "first_loss": {
+    "A": 0.3103356320155028,
+    "max_mu": 1.0008728763451622
+   },
+   "first_event": "PD",
+   "n_events_main": 234,
+   "covered": 1.0
+  },
+  "SOD12": {
+   "both": 186,
+   "full_only": 191,
+   "rom_only": 93,
+   "neither": 130,
+   "agree": 0.5266666666666666,
+   "first_loss": {
+    "A": 9.358211283269343,
+    "max_mu": 1.002664502910789
+   },
+   "first_event": "NS",
+   "n_events_main": 1196,
+   "covered": 0.8516666666666667
+  }
+ }
+}

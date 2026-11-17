@@ -1,0 +1,18 @@
+{
+  "A": 1437.6042035210614,
+  "j": 49,
+  "census_type": "P3",
+  "source": "Fresh full-model rest census at j=49",
+  "attempts": [
+    {
+      "guess": "cycle_phase_average",
+      "converged": true,
+      "residual": 3.903773872836307e-15
+    }
+  ],
+  "converged": true,
+  "guess": "cycle_phase_average",
+  "residual": 3.903773872836307e-15,
+  "stable": false,
+  "mult_max": 2.7101073990553513
+}

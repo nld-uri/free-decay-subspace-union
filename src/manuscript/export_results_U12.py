@@ -1,14 +1,17 @@
 """Generate results_macros.tex and tables/*.tex for the P = 12 manuscript from the stored JSON/NPZ
 results. Reads only; no trajectory integration. Every number printed in the manuscript that comes from
 the census, ladder, second-release check or basis algebra is emitted here."""
+import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1])); import paths as PT
 import json, pickle, glob
 from pathlib import Path
 import numpy as np, scipy.linalg as sl
 
-import sys; sys.path.insert(0, str(Path(__file__).resolve().parents[1])); import paths as PT
-ROOT = PT.out('manuscript')                     # all outputs: OUTPUT_ROOT/manuscript
-BUN = PT.DATA; X = PT.EXPL; ST = PT.STUDY
-TAB = PT.out('manuscript', 'tables')
+ROOT = PT.out('manuscript'); PT.out('manuscript', 'tables'); PT.out('manuscript', 'figures')
+PB = PT.PB
+BUN = PB / 'bundle_svd_check_2026-11-12'
+X = PB / 'fix_exploration_2026-11-10'
+ST = X / 'full_revised_study'
+TAB = ROOT / 'tables'; TAB.mkdir(exist_ok=True)
 
 cen = json.load(open(BUN / 'census12_scores.json'))
 lad = json.load(open(BUN / 'ladder_scores.json'))
@@ -16,9 +19,12 @@ lad_info = json.load(open(BUN / 'ladder_info.json'))
 var = json.load(open(BUN / 'variant_scores.json'))
 rel = json.load(open(BUN / 'second_release.json'))
 proto = json.load(open(ST / 'protocol.json'))
-lin = json.load(open(X / 'limiting_controls.json'))
+lin = json.load(open(X / 'results/limiting_controls.json'))
 form = json.load(open(ST / 'formulation_validation.json'))
 L = np.load(BUN / 'ladder_bases.npz')
+SODD = PB / 'sod_comparator_2026-11-15'
+NU = json.load(open(SODD / 'new_unit_scores.json')); sinfo = json.load(open(SODD / 'sod_info.json'))
+SB = np.load(SODD / 'sod_bases.npz')
 
 M = {}
 def mac(name, val):
@@ -30,8 +36,18 @@ def sci(x, d=2):
 def f(x, d): return f"{x:.{d}f}"
 
 # ---------------- census (five histories) ----------------
-units = {'U': 'U12a', 'MT': 'MT12', 'MD': 'MD12', 'POD': 'POD12'}
+units = {'U': 'U12a', 'MT': 'MT12', 'MD': 'MD12', 'POD': 'POD12', 'SOD': 'SOD12'}
+RIV = ('MT', 'MD', 'POD', 'SOD')
 S = cen['scores']
+# SOD12 from the comparator census, in the census12 record format; consistency with the stored census asserted
+def from_nu(u):
+    a = NU[u]['all']; rows = NU[u]['rows']
+    return dict(tau=a['tau'], n=a['n'], full_matches=a['full_matches'], half=a['half'], tau_A50=a['tau_A50'], n_A50=a['n_A50'],
+                aper_where_full_P_A50=a['aper'], err={f"{r['j']}_{r['ic']}": r['err'] for r in rows if r.get('err') is not None}, rows=rows)
+for u in ('U12a', 'MT12', 'MD12', 'POD12'):
+    x = from_nu(u); assert abs(x['tau'] - S[u]['tau']) < 1e-12 and x['aper_where_full_P_A50'] == S[u]['aper_where_full_P_A50'], u
+    assert set(x['err']) == set(S[u]['err']) and max(abs(x['err'][k] - S[u]['err'][k]) for k in x['err']) < 1e-9, u
+S['SOD12'] = from_nu('SOD12')
 for k, u in units.items():
     s = S[u]; e = np.array(list(s['err'].values()))
     mac('Tau' + k, f(s['tau'], 4)); mac('TauHi' + k, f(s['tau_A50'], 3))
@@ -41,7 +57,7 @@ for k, u in units.items():
     mac('LongP' + k, str(sum(r['red'].startswith('P') and r['red'][1:].isdigit() and int(r['red'][1:]) > 7 for r in hp)))
     assert sum(r['red'] in ('CH', 'QP', 'UND') for r in hp) == s['aper_where_full_P_A50'], k
     mac('NErr' + k, str(len(e))); mac('Full' + k, str(s['full_matches'])); mac('Half' + k, str(s['half']))
-chs = [int(M['Ch' + k]) for k in ('MT', 'MD', 'POD')]; mac('ChMin', str(min(chs))); mac('ChMax', str(max(chs)))
+chs = [int(M['Ch' + k]) for k in RIV]; mac('ChMin', str(min(chs))); mac('ChMax', str(max(chs)))
 n = {S[u]['n'] for u in units.values()}; assert len(n) == 1
 mac('Nscored', str(n.pop())); mac('NscoredHi', str(S['U12a']['n_A50']))
 nrec = len(S['U12a']['rows']); mac('Nrecords', str(nrec)); mac('Nexcluded', str(nrec - S['U12a']['n']))
@@ -64,9 +80,12 @@ mac('MDfailN', str(len(sel))); mac('MDfailUfull', str(oc['full'])); mac('MDfailU
 mac('MDfailUperiod', str(oc['period'])); mac('MDfailUother', str(oc['other']))
 assert oc['period'] == max(oc.values())   # text: 'often ... wrong period'
 # low-forcing spurious aperiodic responses: mostly quasiperiodic
-low = [r for u in units.values() for r in S[u]['rows'] if r['A'] < 50 and r['full'].startswith('P') and r['red'] in APER]
+low = [r for u in ('U12a', 'MT12', 'MD12', 'POD12') for r in S[u]['rows'] if r['A'] < 50 and r['full'].startswith('P') and r['red'] in APER]
 nqp = sum(r['red'] == 'QP' for r in low); assert nqp > len(low) / 2
 mac('LowAperN', str(len(low))); mac('LowAperQP', str(nqp))
+lows = [r for r in S['SOD12']['rows'] if r['A'] < 50 and r['full'].startswith('P') and r['red'] in APER]
+mac('LowAperSODN', str(len(lows))); mac('LowAperSODCH', str(sum(r['red'] == 'CH' for r in lows))); mac('LowAperSODQP', str(sum(r['red'] == 'QP' for r in lows)))
+mac('LowAperSODAmin', f"{min(r['A'] for r in lows):.1f}")
 words = {0: 'none', 1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six', 7: 'seven', 8: 'eight', 9: 'nine'}
 for k, u in units.items():
     lo = {r['A'] for r in S[u]['rows'] if r['A'] < 50 and r['full'].startswith('P') and r['red'] in ('CH', 'QP', 'UND')}
@@ -74,32 +93,53 @@ for k, u in units.items():
 au = aper_amps('U12a'); assert len(au) == 2
 mac('AperAmpUa', f"{au[0]:.0f}"); mac('AperAmpUb', f"{au[1]:.0f}")
 mac('NfullPHi', str(sum(1 for r in S['U12a']['rows'] if r['A'] >= 50 and r['full'].startswith('P'))))
-pw = cen['pairwise']
-for k in ['MT', 'MD', 'POD']:
+pw = dict(cen['pairwise'])
+def pair(u, v):
+    a, b = S[u], S[v]; c = sorted(set(a['err']) & set(b['err']))
+    return dict(dtau=a['tau'] - b['tau'], R=float(np.median([a['err'][x] for x in c]) / np.median([b['err'][x] for x in c])), Nc=len(c))
+for k in ('MT', 'MD', 'POD'):
+    q = pair('U12a', k + '12'); assert abs(q['R'] - pw[k + '12']['R']) < 1e-9 and q['Nc'] == pw[k + '12']['Nc'], k
+pw['SOD12'] = pair('U12a', 'SOD12')
+for k in RIV:
     p = pw[k + '12']
     mac('dTau' + k, f(p['dtau'], 4)); mac('R' + k, f(p['R'], 3)); mac('Nc' + k, str(p['Nc']))
 pct = {k: 100 * S[u]['full_matches'] / S[u]['n'] for k, u in units.items()}
-mac('FullPctU', f"{pct['U']:.0f}"); rv = [pct[k] for k in ('MT', 'MD', 'POD')]
+mac('FullPctU', f"{pct['U']:.0f}"); rv = [pct[k] for k in RIV]
 mac('FullPctMin', f"{min(rv):.0f}"); mac('FullPctMax', f"{max(rv):.0f}")
-mac('AperMin', str(min(S[u]['aper_where_full_P_A50'] for u in ('MT12', 'MD12', 'POD12'))))
-mac('AperMax', str(max(S[u]['aper_where_full_P_A50'] for u in ('MT12', 'MD12', 'POD12'))))
-mac('RinvPOD', f(1 / pw['POD12']['R'], 1))
+mac('AperMin', str(min(S[units[k]]['aper_where_full_P_A50'] for k in RIV)))
+mac('AperMax', str(max(S[units[k]]['aper_where_full_P_A50'] for k in RIV)))
+# held-out validation: the four histories not used to select the union cutoff
+for k, u in units.items():
+    h, r_ = NU[u]['held'], NU[u]['rest']
+    mac('TauHeld' + k, f(h['tau'], 4)); mac('TauRest' + k, f(r_['tau'], 4)); mac('AperHeld' + k, str(h['aper']))
+nh = {NU[u]['held']['n'] for u in units.values()}; assert len(nh) == 1; mac('NHeld', str(nh.pop()))
+nfp = {NU[u]['held']['n_fullP_A50'] for u in units.values()}; assert len(nfp) == 1; mac('NfullPHeld', str(nfp.pop()))
+dh = [NU['U12a']['held']['tau'] - NU[units[k]]['held']['tau'] for k in RIV]; assert min(dh) > .10   # text: every held-out difference exceeds the win band
+mac('dTauHeldMin', f(min(dh), 2)); mac('dTauHeldMax', f(max(dh), 2))
+ahl = [NU[units[k]]['held']['aper'] for k in RIV]; mac('AperHeldMin', str(min(ahl))); mac('AperHeldMax', str(max(ahl)))
+assert NU['U12a']['held']['aper'] < min(ahl)
+mac('RinvPOD', f(1 / pw['POD12']['R'], 1)); mac('RinvSOD', f(1 / pw['SOD12']['R'], 1))
 grid = proto['grid']; mac('Amax', f(grid[-1], 1)); mac('Ngrid', str(len(grid)))
 mac('OmegaVal', f(proto['Om'], 5))
 
-rows = ["\\begin{tabular}{@{}lrrrrrr@{}}", "\\toprule",
-        "Model & Agreement $\\tau$ & Full/half & $\\tau$, $A\\geq50$ & $N_{\\mathrm{ap}}$ & Median $e$ & $N_{\\mathrm e}$\\\\\\midrule"]
+rows = ["\\begin{tabular}{@{}lrrrrrrr@{}}", "\\toprule",
+        "& Held-out & \\multicolumn{6}{c}{All five histories}\\\\\\cmidrule(lr){2-2}\\cmidrule(lr){3-8}",
+        "Model & $\\tau$ & $\\tau$ & Full/half & $\\tau$, $A\\geq50$ & $N_{\\mathrm{ap}}$ & Median $e$ & $N_{\\mathrm e}$\\\\\\midrule"]
 for k, u in units.items():
     s = S[u]; e = np.array(list(s['err'].values()))
-    rows.append(f"{u} & {s['tau']:.4f} & {s['full_matches']}/{s['half']} & {s['tau_A50']:.3f} & {s['aper_where_full_P_A50']} & {np.median(e):.4f} & {len(e)}\\\\")
+    rows.append(f"{u} & {NU[u]['held']['tau']:.4f} & {s['tau']:.4f} & {s['full_matches']}/{s['half']} & {s['tau_A50']:.3f} & {s['aper_where_full_P_A50']} & {np.median(e):.4f} & {len(e)}\\\\")
 rows += ["\\bottomrule", "\\end{tabular}"]
 (TAB / 'census.tex').write_text('\n'.join(rows) + '\n')
+# the abstract's range (AperMin--AperMax) must equal the N_ap column of the census table over the four alternatives
+_nap = {ln.split('&')[0].strip(): int(ln.split('&')[5]) for ln in rows if ln.split('&')[0].strip() in ('U12a', 'MT12', 'MD12', 'POD12', 'SOD12')}
+assert len(_nap) == 5 and _nap['U12a'] == int(M['AperU'])
+assert (min(_nap[u] for u in ('MT12', 'MD12', 'POD12', 'SOD12')), max(_nap[u] for u in ('MT12', 'MD12', 'POD12', 'SOD12'))) == (int(M['AperMin']), int(M['AperMax']))
 
 def band_tau(d): return 'win' if d >= .10 else 'tie' if abs(d) <= .05 else 'loss' if d <= -.10 else 'between'
 def band_R(R): return 'win' if R <= .5 else 'loss' if R >= 2 else 'tie' if .8 <= R <= 1.25 else 'between'
 rows = ["\\begin{tabular}{@{}lrlrlr@{}}", "\\toprule",
         "Comparison & $\\Delta\\tau$ & Band & $R$ & Band & $N_{\\mathrm c}$\\\\\\midrule"]
-for k in ['MT', 'MD', 'POD']:
+for k in RIV:
     p = pw[k + '12']
     rows.append(f"U12a / {k}12 & {p['dtau']:+.4f} & {band_tau(p['dtau'])} & {p['R']:.3f} & {band_R(p['R'])} & {p['Nc']}\\\\")
 rows += ["\\bottomrule", "\\end{tabular}"]
@@ -132,8 +172,8 @@ for tag, j in (('a', 43), ('b', 46), ('c', 44)):
         t = pt[f'{u}_j{j}']; mac('PortType' + k + tag, 'chaotic' if t == 'CH' else t)
 
 # ---------------- basis construction ----------------
-z = np.load(X / 'identified_shapes.npz'); sh = z['shape']
-det = json.load(open(X / 'candidate_diagnostics.json'))['selections']['all']['details']
+z = np.load(X / 'results/identified_shapes.npz'); sh = z['shape']
+det = json.load(open(X / 'results/candidate_diagnostics.json'))['selections']['all']['details']
 track = {1: 0, 3: 1, 4: 2, 5: 3}; fam = {}
 for d in det:
     Sm = np.array([sh[w][track[d['mode']], :] for w in d['windows']]).T; Sm /= np.linalg.norm(Sm, axis=0)
@@ -176,6 +216,9 @@ nfam = [int(sum(np.linalg.norm(Wt[j, edges[i]:edges[i + 1]])**2 > .05 for i in r
 mac('NfamMin', ['zero','one','two','three','four'][min(nfam)]); mac('NfamMax', ['zero','one','two','three','four'][max(nfam)])
 pair = min(np.linalg.svd(np.hstack([Fb[a], Fb[b]]), compute_uv=False)[-1] for a in range(4) for b in range(a + 1, 4))
 mac('PairSigMin', sci(pair, 2))
+# subspace-averaging order rule (mean subspace keeps eigenvalues of the average projector above 1/2)
+lam = sa**2 / len(ranks); mac('NavgHalf', str(int((lam > .5).sum()))); mac('NavgEdge', str(int(((lam > .5) & (lam < .5 + 1e-3)).sum())))
+mac('NfamTotal', str(len(ranks)))
 # tolerance table (supplement)
 rows = ["\\begin{tabular}{@{}rr@{\\qquad}rlr@{}}", "\\toprule",
         "Union cutoff & $P$ & Family cutoff $\\epsilon_{\\mathrm r}$ & $(r_1,r_3,r_4,r_5)$ & $P$\\\\\\midrule"]
@@ -196,7 +239,8 @@ g = np.zeros(40); g[28] = 1; th = np.linalg.solve(K, g); th /= np.linalg.norm(th
 U12 = L['U12a']; ang = {}
 rows = ["\\begin{tabular}{@{}lrrrr@{}}", "\\toprule",
         "Pair & Angles $<1$\\,deg & Three largest angles (deg) & $\\|(\\bm I-\\bm Q\\bm Q^{\\mathsf{T}})\\bm\\theta\\|_2$\\\\\\midrule"]
-for k in ['MT12', 'MD12', 'POD12']:
+L = dict(L); L['SOD12'] = SB['SOD12']
+for k in ['MT12', 'MD12', 'POD12', 'SOD12']:
     a = np.sort(np.degrees(sl.subspace_angles(U12, L[k]))); ang[k] = a
     fa = lambda x: f"{x:.1f}" if x > 1 else f"{x:.2f}"
     rr = np.linalg.norm(th - L[k] @ (L[k].T @ th)); rs = '$<10^{-15}$' if rr < 1e-14 else sci(rr, 2)
@@ -208,6 +252,18 @@ mac('AngMTa', f(ang['MT12'][-3], 1)); mac('AngMTb', f(ang['MT12'][-2], 1)); mac(
 mac('AngMDa', f(ang['MD12'][-2], 1)); mac('AngMDb', f(ang['MD12'][-1], 1)); mac('AngMDsmall', f(ang['MD12'][-3], 2))
 mac('NsharedMT', str(int((ang['MT12'] < 1).sum()))); mac('NsharedMD', str(int((ang['MD12'] < 1).sum())))
 mac('ThetaOutU', sci(np.linalg.norm(th - U12 @ (U12.T @ th)), 2))
+# SOD12 geometry
+assert np.allclose(ang['SOD12'], sinfo['angles_SOD12']['U12a'], atol=1e-6)
+mac('NsharedSOD', str(int((ang['SOD12'] < 1).sum())))
+a4 = ang['SOD12'][-4:]; mac('AngSODa', f(a4[0], 1)); mac('AngSODb', f(a4[1], 1)); mac('AngSODc', f(a4[2], 1)); mac('AngSODd', f(a4[3], 1))
+for k, u in (('MT', 'MT12'), ('MD', 'MD12')):
+    mac('NsharedSOD' + k, str(int((np.degrees(sl.subspace_angles(SB['SOD12'], L[u])) < 1).sum())))
+thS = np.linalg.norm(th - SB['SOD12'] @ (SB['SOD12'].T @ th)); assert abs(thS - sinfo['theta_residual']['SOD12']) < 1e-9
+mac('ThetaOutSOD', f(thS, 3))
+Pm = SB['smooth_modes']; rk = sinfo['data_rank']; assert Pm.shape[1] == rk; mac('SODrank', str(rk))
+def thres(r): Q, _ = np.linalg.qr(Pm[:, :r]); return np.linalg.norm(th - Q @ (Q.T @ th))
+first = next(r for r in range(1, rk + 1) if thres(r) < 1e-3); assert first == rk   # text: reached only at the full data rank
+mac('ThetaOutSODPrev', f(thres(rk - 1), 3)); mac('ThetaOutSODFull', sci(thres(rk), 2))
 cap = np.sum((Phi.T @ U12) ** 2, axis=1)
 mac('NmodesHalf', str(int((cap > .5).sum()))); mac('HighestModeTenPct', str(int(np.max(np.where(cap > .1)[0]) + 1)))
 
@@ -245,17 +301,20 @@ LS = lad['scores']; mac('NladderScored', str(LS['U12a']['n_scored']))
 mac('OneRecordTau', f(1 / LS['U12a']['n_scored'], 3))
 nest = np.degrees(sl.subspace_angles(L['U9b'], L['U10a'])).max(); mac('NestNineTen', f(nest, 2))
 assert max(np.degrees(sl.subspace_angles(L[a], L[b])).max() for a, b in (('U10a', 'U11a'), ('U11a', 'U12a'))) < 1e-8
-rows = ["\\begin{tabular}{@{}rlrrrr@{}}", "\\toprule",
-        "$P$ & Union cutoff & Union & MT & MD & POD\\\\\\midrule"]
+rows = ["\\begin{tabular}{@{}rlrrrrr@{}}", "\\toprule",
+        "$P$ & Union cutoff & Union & MT & MD & POD & SOD\\\\\\midrule"]
 cut = {9: 'direct SVD', 10: '$10^{-3}$', 11: '$10^{-4}$', 12: '$10^{-6}$'}
 uname = {9: 'U9b', 10: 'U10a', 11: 'U11a', 12: 'U12a'}
 for P in (9, 10, 11, 12):
-    rows.append(f"{P} & {cut[P]} & {LS[uname[P]]['tau']:.3f} & {LS[f'MT{P}']['tau']:.3f} & {LS[f'MD{P}']['tau']:.3f} & {LS[f'POD{P}']['tau']:.3f}\\\\")
+    rows.append(f"{P} & {cut[P]} & {LS[uname[P]]['tau']:.3f} & {LS[f'MT{P}']['tau']:.3f} & {LS[f'MD{P}']['tau']:.3f} & {LS[f'POD{P}']['tau']:.3f} & {NU[f'SOD{P}']['rest']['tau']:.3f}\\\\")
 rows += ["\\bottomrule", "\\end{tabular}"]
 (TAB / 'ladder.tex').write_text('\n'.join(rows) + '\n')
 for P, w in zip((9, 10, 11, 12), ('Nine', 'Ten', 'Eleven', 'Twelve')):
     mac('LadU' + w, f(LS[uname[P]]['tau'], 3)); mac('LadMD' + w, f(LS[f'MD{P}']['tau'], 3))
-    mac('LadPOD' + w, f(LS[f'POD{P}']['tau'], 3)); mac('LadMT' + w, f(LS[f'MT{P}']['tau'], 3))
+    mac('LadPOD' + w, f(LS[f'POD{P}']['tau'], 3)); mac('LadMT' + w, f(LS[f'MT{P}']['tau'], 3)); mac('LadSOD' + w, f(NU[f'SOD{P}']['rest']['tau'], 3))
+# SOD12 rest entry of the ladder equals the SOD12 rest summary of the census
+assert abs(NU['SOD12']['rest']['tau'] - float(M['TauRestSOD'])) < 1e-4
+sodlad = [NU[f'SOD{P}']['rest']['tau'] for P in (9, 10, 11, 12)]; mac('LadSODMin', f(min(sodlad), 3)); mac('LadSODMax', f(max(sodlad), 3))
 
 
 rows = ["\\begin{tabular}{@{}rlrrrrr@{}}", "\\toprule",
@@ -264,6 +323,8 @@ for P in (9, 10, 11, 12):
     for u in (uname[P], f'MT{P}', f'MD{P}', f'POD{P}'):
         sc_ = LS[u]; ee = [r['err'] for r in sc_['rows'] if r.get('err') is not None]
         rows.append(f"{P} & {u} & {sc_['tau']:.3f} & {sc_['tau_A50']:.3f} & {sc_['aper_where_full_P']} & {np.median(ee):.4f} & {len(ee)}\\\\")
+    q = NU[f'SOD{P}']['rest']
+    rows.append(f"{P} & SOD{P} & {q['tau']:.3f} & {q['tau_A50']:.3f} & {q['aper']} & {q['med_err']:.4f} & {q['n_err']}\\\\")
     if P < 12: rows.append("\\addlinespace")
 rows += ["\\bottomrule", "\\end{tabular}"]
 (TAB / 'ladder_full.tex').write_text('\n'.join(rows) + '\n')

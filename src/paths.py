@@ -27,6 +27,77 @@ SRC = REPO / 'src'
 ENGINE_CODE = SRC / 'engine' / 'code'
 ENGINE_VENDOR = SRC / 'engine' / 'vendor'
 
+SOD = DATA / 'sod_comparator'          # SOD and exchange bases, their census, transfer census, probe, continuation
+APRIORI = DATA / 'apriori_comparator'  # bases built from the model (three shapes, FP12, CB12, M10S2, M10U2), census, transfer, continuation
+PROBE = DATA / 'distributed_probe'     # distributed-nonlinearity probe records
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# The study scripts address files relative to the workspace folders in which they were written. PB maps those
+# folder names to the archive layout, so the scripts keep their original relative paths:
+#   PB / 'bundle_svd_check_2026-11-12/ladder_bases.npz'  ->  DATA_ROOT/ladder_bases.npz
+#   PB / 'sod_comparator_2026-11-15' / 'census'          ->  DATA_ROOT/sod_comparator/census
+# Reading goes through PB; every write goes through w(), which sends the path to OUTPUT_ROOT.
+def _legacy():
+    return [
+        (('bundle_svd_check_2026-11-12', 'shadow_study'), STUDY),
+        (('bundle_svd_check_2026-11-12', 'census12'), CENSUS),
+        (('bundle_svd_check_2026-11-12',), DATA),
+        (('fix_exploration_2026-11-10', 'full_revised_study'), STUDY),
+        (('fix_exploration_2026-11-10', 'results'), EXPL),
+        (('sod_comparator_2026-11-15', 'code'), SRC / 'comparators_sod'),
+        (('sod_comparator_2026-11-15',), SOD),
+        (('apriori_comparator_2026-11-16', 'code'), SRC / 'comparators_apriori'),
+        (('apriori_comparator_2026-11-16',), APRIORI),
+        (('distributed_probe_2026-11-17', 'code'), SRC / 'distributed_probe'),
+        (('distributed_probe_2026-11-17',), PROBE),
+        (('code_archive_v1', 'data'), DATA),
+        (('code_archive_v1', 'src'), SRC),
+        (('manuscript_U12_2026-11-14',), OUT / 'manuscript'),
+    ]
+
+
+_WHOLE = ('sod_comparator_2026-11-15', 'apriori_comparator_2026-11-16', 'distributed_probe_2026-11-17')
+
+
+class _Workspace:
+    """Stand-in for the parent folder of the study workspaces; '/' resolves to an archive path."""
+    def __init__(self, parts=()):
+        self.parts = tuple(parts)
+
+    def __truediv__(self, rel):
+        parts = self.parts + tuple(x for x in str(rel).split('/') if x)
+        table = _legacy()
+        for pre, target in table:
+            if pre == parts and len(pre) == 1 and pre[0] in _WHOLE:
+                return target                             # a whole comparator workspace, e.g. 'sod_comparator_2026-11-15'
+        if any(len(pre) > len(parts) and pre[:len(parts)] == parts for pre, _ in table):
+            return _Workspace(parts)                      # e.g. 'bundle_svd_check_2026-11-12' alone: resolve on the next '/'
+        for pre, target in table:
+            if parts[:len(pre)] == pre:
+                return target.joinpath(*parts[len(pre):])
+        raise KeyError('no archive location for ' + '/'.join(parts))
+
+    def __repr__(self):
+        return 'PB/' + '/'.join(self.parts)
+
+
+PB = _Workspace()
+
+
+def w(path):
+    """Write location for a path under DATA_ROOT or STUDY_ROOT: the same relative path under OUTPUT_ROOT."""
+    path = Path(path)
+    for base, sub in ((STUDY, Path('study')), (DATA, Path('.'))):
+        try:
+            rel = path.resolve().relative_to(base)
+        except ValueError:
+            continue
+        target = OUT / sub / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        return target
+    return path                                           # already outside the stored data
+
 
 def out(*parts):
     """Output folder (created) under OUTPUT_ROOT."""

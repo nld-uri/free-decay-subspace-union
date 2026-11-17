@@ -1,8 +1,9 @@
 """Figures for the P = 12 manuscript, from stored records and bases only (no integration).
 Real LaTeX text, MATLAB ColorOrder with the color-vision substitutions; full model in black/gray."""
+import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1])); import paths as PT
 import os, sys, json, pickle, glob
 from pathlib import Path
-import tempfile; os.environ.setdefault('MPLCONFIGDIR', os.path.join(tempfile.gettempdir(), 'union_u12_matplotlib'))
+os.environ.setdefault('MPLCONFIGDIR', os.path.join(__import__('tempfile').gettempdir(), 'union_u12_matplotlib'))
 import numpy as np, scipy.linalg as sl
 import matplotlib
 matplotlib.use('Agg')
@@ -11,14 +12,17 @@ from matplotlib.patches import Rectangle, FancyArrowPatch
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import plotprefs as pp
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1])); import paths as PT
-BUN = PT.DATA; X = PT.EXPL; ST = PT.STUDY
-OUT = PT.out('manuscript', 'figures')
+ROOT = PT.out('manuscript'); PT.out('manuscript', 'tables'); PT.out('manuscript', 'figures'); PB = PT.PB
+BUN = PB / 'bundle_svd_check_2026-11-12'; X = PB / 'fix_exploration_2026-11-10'; ST = X / 'full_revised_study'
+OUT = ROOT / 'figures'; OUT.mkdir(exist_ok=True)
 pp.apply_preferences(sizes=(9, 8, 7))  # figures drawn at the 372 pt (5.15 in) text width, included unscaled
-C = {'U': pp.MATLAB['blue'], 'MT': pp.MATLAB['orange'], 'MD': pp.MATLAB['darkgreen'], 'POD': pp.MATLAB['plum']}
+C = {'U': pp.MATLAB['blue'], 'MT': pp.MATLAB['orange'], 'MD': pp.MATLAB['darkgreen'], 'POD': pp.MATLAB['plum'], 'SOD': pp.MATLAB['darkred']}
 assert not pp.cvd_check(list(C.values()))
-UNITS = {'U': 'U12a', 'MT': 'MT12', 'MD': 'MD12', 'POD': 'POD12'}
-MK = {'U': 'o', 'MT': 's', 'MD': '^', 'POD': 'D'}
+UNITS = {'U': 'U12a', 'MT': 'MT12', 'MD': 'MD12', 'POD': 'POD12', 'SOD': 'SOD12'}
+MK = {'U': 'o', 'MT': 's', 'MD': '^', 'POD': 'D', 'SOD': 'v'}
+SODD = PB / 'sod_comparator_2026-11-15'   # SOD12 census records, continuation and scores (read only)
+NU = json.load(open(SODD / 'new_unit_scores.json'))
+def census_dir(u): return SODD / 'census' / u if u == 'SOD12' else BUN / 'census12' / u
 proto = json.load(open(ST / 'protocol.json')); GRID = np.array(proto['grid'])
 
 def finish(fig, name, tight=True):
@@ -26,9 +30,10 @@ def finish(fig, name, tight=True):
     if tight: fig.tight_layout()
     fig.savefig(OUT / (name + '.pdf')); fig.savefig(OUT / (name + '.png'), dpi=200); plt.close(fig)
 
-SH = PT.STUDY
+SH = BUN / 'shadow_study'
 def branches(unit):
-    return pickle.load(open(SH / 'results/continuation' / unit / 'continuation.pkl', 'rb'))['branches']
+    base = SODD / 'shadow_swaps' if unit == 'SOD12' else SH
+    return pickle.load(open(base / 'results/continuation' / unit / 'continuation.pkl', 'rb'))['branches']
 
 def recs(d):
     return [pickle.load(open(p, 'rb'))['record'] for p in sorted(glob.glob(str(d / '*.pkl')))]
@@ -54,7 +59,7 @@ boxes = [(.00, .55, .27, .30, 'Full-model census\nselects modes 1, 3, 4, 5\nand 
          (.73, .55, .27, .30, 'Per-resonance SVD\n$\\boldsymbol{S}_m$, cutoff $10^{-3}$'),
          (.73, .04, .27, .32, 'SVD of $[\\,\\boldsymbol{U}_1\\ \\boldsymbol{U}_3\\ \\boldsymbol{U}_4\\ \\boldsymbol{U}_5]$\nnear-dependence\ntolerance $10^{-6}$: $P=12$'),
          (.365, .04, .27, .32, 'Galerkin model\nexact projected force'),
-         (.00, .04, .27, .32, 'Forced census\nat $P=12$ against\nMT, MD, POD')]
+         (.00, .04, .27, .32, 'Forced census at $P=12$\nagainst MT, MD,\nPOD, SOD')]
 for x, y, w, h, t in boxes:
     b.add_patch(Rectangle((x, y), w, h, facecolor='white', edgecolor=C['U'], lw=.9)); _ls = t.split('\n'); _dy = 0.9 * 7 / 72 / (fig.get_size_inches()[1] * b.get_position().height) * .9  # line pitch in axes units (ylim span 0.9)
     for _i, _l in enumerate(_ls): b.text(x + w / 2, y + h / 2 + (len(_ls) / 2 - _i - .5) * _dy, _l, ha='center', va='center', fontsize=7)
@@ -64,8 +69,8 @@ b.set_xlim(-.01, 1.01); b.set_ylim(0, .9); b.axis('off')
 finish(fig, 'system_and_workflow')
 
 # ---------- 2. family and union spectra ----------
-z = np.load(X / 'identified_shapes.npz'); sh = z['shape']
-det = json.load(open(X / 'candidate_diagnostics.json'))['selections']['all']['details']
+z = np.load(X / 'results/identified_shapes.npz'); sh = z['shape']
+det = json.load(open(X / 'results/candidate_diagnostics.json'))['selections']['all']['details']
 track = {1: 0, 3: 1, 4: 2, 5: 3}; F = []
 FC = [pp.MATLAB['blue'], pp.MATLAB['orange'], pp.MATLAB['darkgreen'], pp.MATLAB['plum']]
 fig, axs = plt.subplots(1, 2, figsize=(5.15, 2.55))
@@ -94,20 +99,20 @@ finish(fig, 'singular_values')
 
 # ---------- 3. census overlay ----------
 full = [r for r in recs(ST / 'results/census/FULL')]
-fig, axes = plt.subplots(4, 1, figsize=(5.15, 6.3), sharex=True, sharey=True)
+fig, axes = plt.subplots(5, 1, figsize=(5.15, 6.7), sharex=True, sharey=True)
 import matplotlib.colors as mcolors
 def tint(c, f): return tuple(1 - (1 - np.array(mcolors.to_rgb(c))) * (1 - f))  # blend toward white by fraction f
-CL = {kk: (tint(C[kk], .25) if kk in ('MD', 'POD') else C[kk]) for kk in C}  # lighter MD12/POD12 so the black full model stays visible
+CL = {kk: (tint(C[kk], .25) if kk in ('MD', 'POD', 'SOD') else C[kk]) for kk in C}  # lighter MD12/POD12/SOD12 so the black full model stays visible
 for ax, (kk, u) in zip(axes, UNITS.items()):
-    for cen, col, al, sz, dx in [(recs(PT.CENSUS / u), CL[kk], .55, 2.2, 1.04), (full, 'black', .8, .9, 1/1.04)]:
+    for cen, col, al, sz, dx in [(recs(census_dir(u)), CL[kk], .55, 2.2, 1.04), (full, 'black', .8, .9, 1/1.04)]:
         for r in cen:
             st = np.asarray(r['strobe_x'])[-100:]
-            ax.scatter(np.full(len(st), r['A'] * dx), st, s=sz, c=col, alpha=al, rasterized=True, linewidths=0)
+            ax.scatter(np.full(len(st), r['A'] * dx), st, s=sz, color=col, alpha=al, rasterized=True, linewidths=0)
     for name, col in [('FULL', 'black'), (u, CL[kk])]:
         for br in branches(name):
             for stab, ls in [(True, '-'), (False, '--')]:
                 y = np.where(br['stable'] == stab, br['amp'], np.nan)
-                ax.plot(br['A'], y, color=col, ls=ls, lw=.5, alpha=.85)
+                ax.plot(br['A'], y, color=col, ls=ls, lw=.5)
     ax.set_xscale('log'); ax.set_xlim(.08, GRID[-1] * 1.25); ax.set_ylabel('$x_{29}$ (strobe)')
     ax.set_title(f'{u} (color) and full model (black)', loc='left'); ax.grid(alpha=.15)
 axes[-1].set_xlabel('Forcing amplitude $A$'); finish(fig, 'census_P12')
@@ -117,12 +122,16 @@ cs = json.load(open(BUN / 'census12_scores.json'))['scores']
 fig, ax = plt.subplots(figsize=(5.15, 2.55))
 for kk, u in UNITS.items():
     by = {}
-    for key, e in cs[u]['err'].items():
-        j = int(key.split('_')[0]); by.setdefault(j, []).append(e)
+    if u == 'SOD12':
+        for r in NU[u]['rows']:
+            if r['err'] is not None: by.setdefault(r['j'], []).append(r['err'])
+    else:
+        for key, e in cs[u]['err'].items():
+            j = int(key.split('_')[0]); by.setdefault(j, []).append(e)
     med = np.array([np.median(by[j]) if j in by else np.nan for j in range(len(GRID))])
     ax.plot(GRID, med, marker=MK[kk], ms=2.5, lw=.7, color=C[kk], label=u)
 ax.set_xscale('log'); ax.set_yscale('log'); ax.set_xlabel('Forcing amplitude $A$'); ax.set_ylabel('Median P1 error $e$')
-ax.grid(alpha=.15); ax.legend(fontsize=6.5, frameon=False, ncol=4, loc='upper left'); ax.margins(x=.03)
+ax.grid(alpha=.15); ax.legend(fontsize=6.5, frameon=False, ncol=5, loc='upper left'); ax.margins(x=.03)
 ax.set_ylim(top=ax.get_ylim()[1] * 2.5)
 finish(fig, 'period_one_errors')
 
@@ -130,8 +139,8 @@ finish(fig, 'period_one_errors')
 LS = json.load(open(BUN / 'ladder_scores.json'))['scores']
 fig, ax = plt.subplots(figsize=(3.4, 2.4))
 Ps = [9, 10, 11, 12]; un = {9: 'U9b', 10: 'U10a', 11: 'U11a', 12: 'U12a'}
-for kk in ['U', 'MT', 'MD', 'POD']:
-    y = [LS[un[P]]['tau'] if kk == 'U' else LS[f'{kk}{P}']['tau'] for P in Ps]
+for kk in ['U', 'MT', 'MD', 'POD', 'SOD']:
+    y = [LS[un[P]]['tau'] if kk == 'U' else (NU[f'SOD{P}']['rest']['tau'] if kk == 'SOD' else LS[f'{kk}{P}']['tau']) for P in Ps]
     ax.plot(Ps, y, marker=MK[kk], ms=4, lw=1.4 if kk == 'U' else .9, color=C[kk], label='union' if kk == 'U' else kk)
 ax.set_xticks(Ps); ax.set_xlabel('Dimension $P$'); ax.set_ylabel(r'Agreement $\tau$ (rest start)')
 ax.set_ylim(.4, .9); ax.grid(alpha=.15); ax.legend(fontsize=6.5, frameon=False, ncol=2, loc='upper left')
@@ -160,12 +169,12 @@ for ax in axs: ax.grid(alpha=.15)
 finish(fig, 'second_release')
 
 # ---------- S1. linear stability along the continued P1 traces (supplement) ----------
-fig, axes = plt.subplots(4, 1, figsize=(6.5, 7.2), sharex=True, sharey=True)
+fig, axes = plt.subplots(5, 1, figsize=(6.5, 8.6), sharex=True, sharey=True)
 for ax, (kk, u) in zip(axes, UNITS.items()):
     for name, col, lw in [(u, C[kk], .9), ('FULL', 'black', .6)]:
         for k, br in enumerate(branches(name)):
             y = np.max(np.abs(br['mult']), axis=1) - 1
-            ax.plot(br['A'], y, color=col, lw=lw, alpha=.85, label=(u if name == u else 'full model') if k == 0 else None)
+            ax.plot(br['A'], y, color=col, lw=lw, label=(u if name == u else 'full model') if k == 0 else None)
     ax.axhline(0, color='0.5', lw=.6); ax.set_xscale('log'); ax.set_yscale('symlog', linthresh=.02)
     ax.set_xlim(.08, GRID[-1] * 1.25); ax.set_ylabel(r'$\max_j|\mu_j|-1$'); ax.grid(alpha=.15)
     ax.legend(fontsize=7, frameon=False, loc='upper left', ncol=2)

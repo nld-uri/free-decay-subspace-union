@@ -1,0 +1,258 @@
+{
+  "passed": true,
+  "cases": [
+    {
+      "case": "first_PD",
+      "seconds": 1.6088910102844238,
+      "midpoint_solves": 6,
+      "points": [
+        7,
+        8,
+        8
+      ],
+      "checks": [
+        {
+          "kind": "PD",
+          "A": 0.3089013847012314,
+          "i": 3,
+          "status": "unit_crossing_bracketed",
+          "unstable_count_left": 0,
+          "unstable_count_right": 1,
+          "matched_crossing_pairs": [
+            {
+              "left_real": -0.9999733035417316,
+              "left_imag": 0.0,
+              "right_real": -1.0000233255009248,
+              "right_imag": 0.0
+            }
+          ],
+          "verified_direction": "loses",
+          "legacy_direction": "loses",
+          "legacy_direction_disagrees": false
+        }
+      ],
+      "coarse_events": [
+        {
+          "kind": "PD",
+          "i": 2,
+          "w": 0.7670207135211088,
+          "p": -1.1747331208215828,
+          "A": 0.30890141872056265,
+          "Om": 0.31404767321325877,
+          "amp": -0.1246445848772498,
+          "bracket": [
+            -1.1752102368202184,
+            -1.1745881988618883
+          ],
+          "direction": "loses",
+          "angle_over_2pi": 0.5
+        }
+      ],
+      "fine_events": [
+        {
+          "kind": "PD",
+          "i": 3,
+          "w": 0.5336947752344248,
+          "p": -1.174733208416431,
+          "A": 0.3089013847012314,
+          "Om": 0.31404767321325877,
+          "amp": -0.1246445704435124,
+          "bracket": [
+            -1.1748991744779467,
+            -1.1745881988618883
+          ],
+          "direction": "loses",
+          "angle_over_2pi": 0.5
+        }
+      ],
+      "max_periodic_residual": 6.780044652807528e-11
+    },
+    {
+      "case": "low_cluster",
+      "seconds": 1.3292579650878906,
+      "midpoint_solves": 6,
+      "points": [
+        7,
+        8,
+        8
+      ],
+      "checks": [
+        {
+          "kind": "PD",
+          "A": 0.8924503855482797,
+          "i": 1,
+          "status": "unit_crossing_bracketed",
+          "unstable_count_left": 1,
+          "unstable_count_right": 0,
+          "matched_crossing_pairs": [
+            {
+              "left_real": -1.000103735224776,
+              "left_imag": 0.0,
+              "right_real": -0.9999457731470788,
+              "right_imag": 0.0
+            }
+          ],
+          "verified_direction": "gains",
+          "legacy_direction": "gains",
+          "legacy_direction_disagrees": false
+        },
+        {
+          "kind": "NS",
+          "A": 0.8927035829064287,
+          "i": 2,
+          "status": "unit_crossing_bracketed",
+          "unstable_count_left": 0,
+          "unstable_count_right": 2,
+          "matched_crossing_pairs": [
+            {
+              "left_real": -0.3964514504348706,
+              "left_imag": 0.9179758072165597,
+              "right_real": -0.3963994027343123,
+              "right_imag": 0.9181394213822874
+            },
+            {
+              "left_real": -0.3964514504348706,
+              "left_imag": -0.9179758072165597,
+              "right_real": -0.3963994027343123,
+              "right_imag": -0.9181394213822874
+            }
+          ],
+          "verified_direction": "loses",
+          "legacy_direction": "loses",
+          "legacy_direction_disagrees": false
+        }
+      ],
+      "coarse_events": [
+        {
+          "kind": "PD",
+          "i": 1,
+          "w": 0.3275197559798798,
+          "p": -0.11378491961120632,
+          "A": 0.8924499219785531,
+          "Om": 0.31404767321325877,
+          "amp": -0.36792343601503125,
+          "bracket": [
+            -0.1139892859296614,
+            -0.11336530427749004
+          ],
+          "direction": "gains",
+          "angle_over_2pi": 0.5
+        },
+        {
+          "kind": "NS",
+          "i": 1,
+          "w": 0.7831333589839972,
+          "p": -0.11350062508245207,
+          "A": 0.8927036679096066,
+          "Om": 0.31404767321325877,
+          "amp": -0.36802315227729626,
+          "bracket": [
+            -0.1139892859296614,
+            -0.11336530427749004
+          ],
+          "direction": "gains",
+          "angle_over_2pi": 0.31487414464151603
+        }
+      ],
+      "fine_events": [
+        {
+          "kind": "PD",
+          "i": 1,
+          "w": 0.6567096754374566,
+          "p": -0.11378436827059867,
+          "A": 0.8924503855482797,
+          "Om": 0.31404767321325877,
+          "amp": -0.36792362151473795,
+          "bracket": [
+            -0.1139892859296614,
+            -0.11367724901787656
+          ],
+          "direction": "gains",
+          "angle_over_2pi": 0.5
+        },
+        {
+          "kind": "NS",
+          "i": 2,
+          "w": 0.5659650570143668,
+          "p": -0.11350069919509838,
+          "A": 0.8927035829064287,
+          "Om": 0.31404767321325877,
+          "amp": -0.3680231210722844,
+          "bracket": [
+            -0.11367724901787656,
+            -0.11336530427749004
+          ],
+          "direction": "loses",
+          "angle_over_2pi": 0.31487413870961656
+        }
+      ],
+      "max_periodic_residual": 8.57892721446507e-11
+    },
+    {
+      "case": "high_cluster",
+      "seconds": 8.878309965133667,
+      "midpoint_solves": 6,
+      "points": [
+        7,
+        8,
+        8
+      ],
+      "checks": [
+        {
+          "kind": "PD",
+          "A": 341.5682591111947,
+          "i": 3,
+          "status": "unit_crossing_bracketed",
+          "unstable_count_left": 1,
+          "unstable_count_right": 0,
+          "matched_crossing_pairs": [
+            {
+              "left_real": -1.0242757130054958,
+              "left_imag": 0.0,
+              "right_real": -0.9880969322993437,
+              "right_imag": 0.0
+            }
+          ],
+          "verified_direction": "gains",
+          "legacy_direction": "gains",
+          "legacy_direction_disagrees": false
+        }
+      ],
+      "coarse_events": [
+        {
+          "kind": "PD",
+          "i": 2,
+          "w": 0.8432972204291016,
+          "p": 5.833552385763543,
+          "A": 341.5699233163326,
+          "Om": 0.31404767321325877,
+          "amp": -4.4338971235567595,
+          "bracket": [
+            5.833025627139307,
+            5.83365026885693
+          ],
+          "direction": "gains",
+          "angle_over_2pi": 0.5
+        }
+      ],
+      "fine_events": [
+        {
+          "kind": "PD",
+          "i": 3,
+          "w": 0.670993121704839,
+          "p": 5.8335475285410885,
+          "A": 341.5682591111947,
+          "Om": 0.31404767321325877,
+          "amp": -4.43390843515103,
+          "bracket": [
+            5.833337994790279,
+            5.83365026885693
+          ],
+          "direction": "gains",
+          "angle_over_2pi": 0.5
+        }
+      ],
+      "max_periodic_residual": 1.4633615343333916e-11
+    }
+  ]
+}

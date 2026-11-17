@@ -1,0 +1,293 @@
+{
+ "common_main_range": [
+  0.1,
+  970.7361690860639
+ ],
+ "units": {
+  "U12a": {
+   "raw_full": {
+    "tau": 0.8117408906882592,
+    "n_events_full": 105,
+    "matched": 80,
+    "unmatched": 12
+   },
+   "raw_common": {
+    "tau": 0.8117408906882592,
+    "n_events_full": 75,
+    "matched": 56,
+    "unmatched": 8
+   },
+   "refined_full": {
+    "tau": 0.8117408906882592,
+    "n_events_full": 94,
+    "matched": 78,
+    "unmatched": 9
+   },
+   "refined_common": {
+    "tau": 0.8117408906882592,
+    "n_events_full": 65,
+    "matched": 56,
+    "unmatched": 8
+   },
+   "coverage": [
+    [
+     0.1,
+     1747.7894611197569
+    ]
+   ],
+   "gaps": [],
+   "audit": {
+    "brackets": 122,
+    "failed": 0
+   },
+   "traces": [
+    [
+     "main",
+     0.08,
+     1755.9,
+     "target_reached"
+    ],
+    [
+     "seed47_census_up_up",
+     972.612,
+     1753.5,
+     "target_reached"
+    ],
+    [
+     "seed47_census_up_down",
+     921.668,
+     1845.5,
+     "stopped_before_target"
+    ],
+    [
+     "phaseavg49_up_up",
+     1069.168,
+     1619.3,
+     "joined_existing_trace"
+    ],
+    [
+     "phaseavg49_up_down",
+     1343.718,
+     1855.0,
+     "stopped_before_target"
+    ],
+    [
+     "phaseavg49_down_up",
+     1437.604,
+     1750.6,
+     "target_reached"
+    ],
+    [
+     "phaseavg49_down_down",
+     1069.171,
+     1437.6,
+     "joined_existing_trace"
+    ]
+   ]
+  },
+  "MDu84": {
+   "raw_full": {
+    "tau": 0.7530364372469636,
+    "n_events_full": 105,
+    "matched": 87,
+    "unmatched": 10
+   },
+   "raw_common": {
+    "tau": 0.7530364372469636,
+    "n_events_full": 75,
+    "matched": 62,
+    "unmatched": 7
+   },
+   "refined_full": {
+    "tau": 0.7530364372469636,
+    "n_events_full": 94,
+    "matched": 84,
+    "unmatched": 9
+   },
+   "refined_common": {
+    "tau": 0.7530364372469636,
+    "n_events_full": 65,
+    "matched": 59,
+    "unmatched": 8
+   },
+   "coverage": [
+    [
+     0.1,
+     1747.7894611197569
+    ]
+   ],
+   "gaps": [],
+   "audit": {
+    "brackets": 169,
+    "failed": 0
+   },
+   "traces": [
+    [
+     "main",
+     0.08,
+     1753.9,
+     "target_reached"
+    ],
+    [
+     "seed43_up",
+     367.532,
+     460.7,
+     "returned_to_seed_orbit"
+    ],
+    [
+     "seed43_down",
+     367.536,
+     1837.7,
+     "stopped_before_target"
+    ],
+    [
+     "phaseavg49_up_up",
+     1437.604,
+     1758.9,
+     "target_reached"
+    ],
+    [
+     "phaseavg49_up_down",
+     431.158,
+     1438.0,
+     "joined_existing_trace"
+    ],
+    [
+     "phaseavg49_down_up",
+     1012.614,
+     1621.6,
+     "joined_existing_trace"
+    ],
+    [
+     "phaseavg49_down_down",
+     1354.964,
+     1641.9,
+     "joined_existing_trace"
+    ]
+   ]
+  },
+  "MDu40": {
+   "raw_full": {
+    "tau": 0.6356275303643725,
+    "n_events_full": 105,
+    "matched": 56,
+    "unmatched": 106
+   },
+   "raw_common": {
+    "tau": 0.6356275303643725,
+    "n_events_full": 75,
+    "matched": 42,
+    "unmatched": 104
+   },
+   "refined_full": {
+    "tau": 0.6356275303643725,
+    "n_events_full": 94,
+    "matched": 51,
+    "unmatched": 107
+   },
+   "refined_common": {
+    "tau": 0.6356275303643725,
+    "n_events_full": 65,
+    "matched": 37,
+    "unmatched": 105
+   },
+   "coverage": [
+    [
+     0.1,
+     1747.7894611197569
+    ]
+   ],
+   "gaps": [],
+   "audit": {
+    "brackets": 213,
+    "failed": 1
+   },
+   "traces": [
+    [
+     "main",
+     0.08,
+     1748.6,
+     "target_reached"
+    ],
+    [
+     "seed35_up",
+     81.475,
+     126.6,
+     "returned_to_seed_orbit"
+    ],
+    [
+     "seed35_down",
+     81.503,
+     126.6,
+     "returned_to_seed_orbit"
+    ]
+   ]
+  },
+  "SOD12": {
+   "raw_full": {
+    "tau": 0.5222672064777328,
+    "n_events_full": 105,
+    "matched": 37,
+    "unmatched": 145
+   },
+   "raw_common": {
+    "tau": 0.5222672064777328,
+    "n_events_full": 75,
+    "matched": 36,
+    "unmatched": 145
+   },
+   "refined_full": {
+    "tau": 0.5222672064777328,
+    "n_events_full": 94,
+    "matched": 32,
+    "unmatched": 91
+   },
+   "refined_common": {
+    "tau": 0.5222672064777328,
+    "n_events_full": 65,
+    "matched": 30,
+    "unmatched": 91
+   },
+   "coverage": [
+    [
+     0.1,
+     970.7361690860639
+    ],
+    [
+     1643.8240249345538,
+     1747.7894611197569
+    ]
+   ],
+   "gaps": [
+    [
+     970.7361690860639,
+     1643.8240249345538
+    ]
+   ],
+   "audit": {
+    "brackets": 1042,
+    "failed": 1
+   },
+   "traces": [
+    [
+     "main",
+     0.08,
+     970.7,
+     "segment_limit"
+    ],
+    [
+     "endpoint50_census_up_up",
+     1747.789,
+     1765.0,
+     "target_reached"
+    ],
+    [
+     "endpoint50_census_up_down",
+     1643.824,
+     1841.9,
+     "stopped_before_target"
+    ]
+   ]
+  }
+ }
+}

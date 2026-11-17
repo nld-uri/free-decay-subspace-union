@@ -1,0 +1,49 @@
+{
+ "study": "Forcing-frequency transfer of fixed P = 12 bases (S5 chain)",
+ "declared": "2026-11-15, before any reduced-model record at these frequencies was computed",
+ "frequencies": {
+  "w3": 0.27291919979387463,
+  "w2": 0.20865866103005884
+ },
+ "frequency_rule": "3 % above a linear frequency (primary resonance, hardening side): mode 3, which the decay released (in-design, different mechanism from the original 2.05 w1), and mode 2, which it did not release (out-of-design)",
+ "design_history": [
+  "A first design used midpoints of adjacent linear frequencies (0.36805, 0.23378). It was withdrawn after a smoke test of four records at A = 0.1 (FULL at both, U12a and MT12 at 0.36805): a midpoint satisfies 2*Omega = w_i + w_j exactly, a combination resonance, and the full model is quasi-periodic there at the smallest amplitude. Those records are kept in transfer_smoke/midpoint_design and are not used.",
+  "Candidates 2.00 w1, 2.10 w1, 1.03 w3, 1.03 w2 and 0.97 w4 were then probed with the FULL model only (rest history, six amplitudes; probe/). No reduced model was run in the probe. 2.00 w1, 2.10 w1 and 0.97 w4 lie within 3 % of the original frequency and were set aside as too close to count as transfer."
+ ],
+ "probe_full_types": {
+  "1.03w3": "P1 P1 P1 P1 P2 CH",
+  "1.03w2": "P1 P1 P1 P1 P1 P1",
+  "2.00w1": "P1 P1 P1 P1 P3 CH",
+  "2.10w1": "P1 P2 P1 P1 P1 CH",
+  "0.97w4": "P1 P2 P1 P1 P3 P1"
+ },
+ "original_frequency": 0.31404767321325877,
+ "linear_frequencies": [
+  0.15319398693329764,
+  0.20258122430102798,
+  0.2649700968872569,
+  0.3328771783858712,
+  0.40323082446138786,
+  0.47462499520978585
+ ],
+ "units": [
+  "FULL",
+  "U12a",
+  "MT12",
+  "MD12",
+  "POD12",
+  "SOD12"
+ ],
+ "bases": "ladder_bases.npz (U12a, MT12, MD12, POD12) and sod_bases.npz (SOD12), unchanged; no re-identification, no re-selection of modes, no change of cutoff",
+ "histories": [
+  "rest",
+  "up",
+  "down",
+  "rand1",
+  "rand2"
+ ],
+ "grid": "the 51 amplitudes of the original census",
+ "census": "all settings of the frozen engine protocol (settle 1500, sample 400, Lyapunov 1000 periods; tolerances 1e-10, 1e-12)",
+ "scoring": "record_score and pointwise_error of the original study against the five-history full-model census at the same frequency; win band 0.10, tie band 0.05; error-ratio bands 0.5/2 and 0.8-1.25",
+ "reporting": "all outcomes are reported, including losses of the union basis; no tolerance or rule is changed after the results are seen"
+}

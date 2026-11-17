@@ -1,0 +1,9 @@
+{
+  "time": "2026-11-10 22:36:31",
+  "reason": "Some main traces return toward the lower bound without covering the upper forcing endpoint. The observed endpoint is P3; it is not a P1 orbit.",
+  "j": 50,
+  "A": 1747.7894611197569,
+  "reference_rule": "Construct a P1 shooting guess by averaging the P3 states at the same forcing phase. Try that average, then each cycle state in order. Only a converged k=1 shooting solution is accepted as the reference endpoint root.",
+  "rule": "Project the corrected full-model P1 root; on failure try own up/down P1 census states. Deduplicate against all nearby monotone passes. Trace unresolved roots in both directions; retain failures and numerical returns. Endpoint traces may stop after tight orbit association to an existing sampled segment: relative distance <1e-7, max scaled-component distance <1e-6, interpolation correction below .02 of its chord. Such numerical joins do not establish complete global branch connectivity.",
+  "unchanged": "Bases, dimensions, primary census, continuation step/tolerance settings, and score thresholds."
+}

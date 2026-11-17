@@ -1,20 +1,23 @@
 """Phase portraits (orbits re-integrated from the stored end states with the study engine, 2048 samples per period) and stroboscopic sections at three large amplitudes (full model, U12a, MD12),
 from the stored rest-history census records; the strobe points are the stored ones, and only the plotted orbit lines are re-integrated from the stored end states. Column choice: two amplitudes where
 the full model is periodic and the two reduced models disagree, and one where U12a fails."""
+import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1])); import paths as PT
 import os, sys, json, pickle
 from pathlib import Path
-import tempfile; os.environ.setdefault('MPLCONFIGDIR', os.path.join(tempfile.gettempdir(), 'union_u12_matplotlib'))
+os.environ.setdefault('MPLCONFIGDIR', os.path.join(__import__('tempfile').gettempdir(), 'union_u12_matplotlib'))
 import numpy as np, matplotlib
 matplotlib.use('Agg'); import matplotlib.pyplot as plt
 sys.path.insert(0, str(Path(__file__).resolve().parent)); import plotprefs as pp
-sys.path.insert(0, str(Path(__file__).resolve().parents[1])); import paths as PT
-SH = PT.STUDY
+ROOT = PT.out('manuscript'); PT.out('manuscript', 'tables'); PT.out('manuscript', 'figures'); SH = PT.PB / 'bundle_svd_check_2026-11-12' / 'shadow_study'
 OUT = PT.out('manuscript', 'figures'); pp.apply_preferences(sizes=(9, 8, 7))
 matplotlib.rcParams['path.simplify'] = False  # the PDF backend simplifies at 72 dpi, which turns the orbits into visible polygons
 G = json.load(open(SH / 'protocol.json'))['grid']
 COLS = [43, 46, 44]; ROWS = [('FULL', 'Full model', 'k'), ('U12a', 'Union basis U12a', pp.MATLAB['blue']), ('MD12', 'Modal derivatives MD12', pp.MATLAB['darkgreen'])]
 sys.path.insert(0, str(PT.ENGINE_CODE)); import engine as E
 _sys = {}
+def opaque(col, tint):
+    """The color that `col` at opacity `tint` gives on white, as an opaque color."""
+    c = np.array(matplotlib.colors.to_rgb(col)); return tuple(tint * c + (1 - tint))
 def orbit(u, R, j, nper):
     if u not in _sys: _sys[u] = E.model(u)
     sysm, Q = _sys[u]; T = 2 * np.pi / E.OM; t = np.linspace(0, nper * T, 2048 * nper + 1)
@@ -30,12 +33,11 @@ for c, j in enumerate(COLS):
         ax = axs[r, c]; R = rec(u, j); per = int(R['type'][1:]) if R['type'].startswith('P') else 12; ox, ov = orbit(u, R, j, per); S = np.asarray(R['strobe_states'], float)
         types[(u, j)] = R['type']
         if u != 'FULL':
-            if F['type'].startswith('P'):  # few points: hollow gray circles on top, so neither section hides the other
-                ax.plot(Fs[:, 28], Fs[:, 68], 'o', ms=6, mfc='none', mec='0.4', mew=.9, zorder=4)
-            else:
-                ax.plot(Fs[:, 28], Fs[:, 68], '.', ms=1.4, color='0.45', zorder=2.5)
-        ax.plot(ox, ov, '-', lw=.4, color=col, alpha=(.45 if (j == 44 and u == 'U12a') else .65) if u != 'FULL' else .5, zorder=2)  # one style for every orbit; lighter in the P3 panel so its strobe points stand out
-        ax.plot(S[:, 28], S[:, 68], '.', ms=1.6 if R['type'] in ('CH', 'QP', 'UND') else 5, color=col, zorder=3)
+            # full-model section in black, as in the first row, under the reduced model's points; a periodic reduced response is drawn smaller so a coincident full-model point shows around it
+            ax.plot(Fs[:, 28], Fs[:, 68], '.', ms=5 if F['type'].startswith('P') else 1.4, color='k', zorder=2.5)
+        tint = (.45 if (j == 44 and u == 'U12a') else .65) if u != 'FULL' else .5  # one style for every orbit; lighter in the P3 panel so its strobe points stand out
+        ax.plot(ox, ov, '-', lw=.4, color=opaque(col, tint), zorder=2)  # opaque tint, no transparency: PDF viewers disagree on how a self-crossing transparent line is composited
+        ax.plot(S[:, 28], S[:, 68], '.', ms=1.6 if R['type'] in ('CH', 'QP', 'UND') else (3.5 if (u != 'FULL' and F['type'].startswith('P')) else 5), color=col, zorder=3)
         ext[c] += [ox.min(), ox.max(), S[:, 28].min(), S[:, 28].max(), Fs[:, 28].min(), Fs[:, 28].max()]
         ax.text(1.0, 1.02, R['type'].replace('CH', 'chaotic'), transform=ax.transAxes, ha='right', va='bottom', fontsize=7)  # outside the axes: a label box would hide orbit lines
         if r == 0: ax.set_title(f'$A={G[j]:.0f}$', fontsize=8, pad=11)  # above the type label

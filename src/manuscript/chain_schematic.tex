@@ -1,0 +1,77 @@
+% Schematic of the forty-mass chain (Sect. 2). Compiles standalone to chain_schematic.pdf.
+\documentclass[tikz,border=3pt,10pt]{standalone}
+\usepackage{amsmath,amssymb,bm}
+\usetikzlibrary{decorations.pathmorphing,arrows.meta,calc}
+\definecolor{nlcol}{HTML}{D95319}
+\tikzset{
+  coilspring/.style = {line width=0.6pt, black!75, decorate, decoration={coil, aspect=0.55, segment length=1.35mm, amplitude=1.0mm, pre length=1.2mm, post length=1.2mm}},
+  thin spring/.style = {line width=0.45pt, black!60, decorate, decoration={coil, aspect=0.6, segment length=1.0mm, amplitude=0.7mm, pre length=0.7mm, post length=0.7mm}},
+  nl spring/.style = {line width=0.7pt, nlcol, decorate, decoration={coil, aspect=0.55, segment length=1.35mm, amplitude=1.0mm, pre length=1.2mm, post length=1.2mm}},
+  rod/.style = {line width=0.6pt, black!75},
+  force/.style = {-{Stealth[length=2.0mm,width=1.5mm]}, line width=0.8pt, black!88},
+  lbl/.style = {font=\scriptsize, black!75},
+  mass/.style = {draw=black!80, fill=black!8, line width=0.5pt, minimum size=3.4mm, inner sep=0pt},
+}
+% small hatched anchor post: vertical line centred at (#1,#2), hatching to the left
+\newcommand{\post}[2]{%
+  \draw[line width=0.7pt, black!75] (#1,#2-0.17) -- (#1,#2+0.17);
+  \foreach \gy in {-0.13,-0.03,0.07} {\draw[line width=0.35pt, black!55] (#1,#2+\gy) -- ++(-0.09,0.08);}}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\def\dx{1.18}
+\pgfmathsetmacro{\xR}{9*\dx}
+\newcommand{\chainrow}{%
+% walls
+\draw[line width=1.0pt, black!80] (-0.80,-0.42) -- (-0.80,0.42);
+\foreach \gi in {0,...,5} {\pgfmathsetmacro{\gy}{-0.36+\gi*0.155}\draw[line width=0.35pt, black!55] (-0.80,\gy) -- ++(-0.10,0.09);}
+\draw[line width=1.0pt, black!80] (\xR+0.80,-0.42) -- (\xR+0.80,0.42);
+\foreach \gi in {0,...,5} {\pgfmathsetmacro{\gy}{-0.36+\gi*0.155}\draw[line width=0.35pt, black!55] (\xR+0.80,\gy) -- ++(0.10,-0.09);}
+% coupling springs (unit stiffness); breaks at slots 2, 4, 8
+\draw[coilspring] (-0.80,0) -- (-0.17,0);
+\draw[coilspring] (\xR+0.17,0) -- (\xR+0.80,0);
+\foreach \i in {0,5,6} {\pgfmathsetmacro{\xl}{\i*\dx+0.17}\pgfmathsetmacro{\xr}{(\i+1)*\dx-0.17}\draw[coilspring] (\xl,0) -- (\xr,0);}
+\foreach \i in {1,3,7} {\pgfmathsetmacro{\xl}{\i*\dx+0.17}\pgfmathsetmacro{\xr}{(\i+0.62)*\dx}\draw[coilspring] (\xl,0) -- (\xr,0);
+  \pgfmathsetmacro{\xl}{(\i+1.38)*\dx}\pgfmathsetmacro{\xr}{(\i+2)*\dx-0.17}\draw[coilspring] (\xl,0) -- (\xr,0);
+  \node[lbl, scale=1.1] at ({(\i+1)*\dx},0) {$\cdots$};}
+% masses and on-site linear springs k_g
+\foreach \i/\n in {0/1,1/2,3/21,5/28,6/29,7/30,9/40} {
+  \draw[rod] (\i*\dx,-0.17) -- (\i*\dx,-0.62);
+  \post{\i*\dx-0.62}{-0.62}
+  \draw[thin spring] (\i*\dx-0.62,-0.62) -- (\i*\dx,-0.62);
+  \node[mass] (m\n) at (\i*\dx,0) {};
+  \node[lbl, anchor=west] at (\i*\dx+0.03,-0.40) {$\n$};}
+\node[mass, fill=nlcol!30] at (6*\dx,0) {};
+\node[lbl, anchor=north] at (-0.31,-0.76) {$k_{\mathrm g}$};
+\node[lbl, anchor=south] at (0.5*\dx,0.14) {$1$};
+}
+% ---------------- (a) the chain ----------------
+\begin{scope}
+\chainrow
+% nonlinear grounded spring at mass 29 (direction g)
+\draw[line width=0.6pt, nlcol] (6*\dx,0.17) -- (6*\dx,0.72);
+\post{6*\dx-0.78}{0.72}
+\draw[nl spring] (6*\dx-0.78,0.72) -- (6*\dx,0.72);
+\draw[-{Stealth[length=1.5mm,width=1.1mm]}, line width=0.5pt, nlcol] (6*\dx-0.62,0.50) -- (6*\dx-0.14,0.96);
+\node[lbl, anchor=south, text=nlcol!85!black] at (6*\dx-0.30,1.02) {$f(s)=k_2s^2+k_3s^3,\ \ s=x_{29}=\bm g^{\mathsf T}\bm x$};
+% forcing at mass 21
+\draw[force] (3*\dx-0.95,0.62) -- (3*\dx-0.12,0.62);
+\draw[rod] (3*\dx,0.17) -- (3*\dx,0.62) -- (3*\dx-0.12,0.62);
+\node[lbl, anchor=south] at (3*\dx-0.50,0.68) {$A\cos\varOmega t$};
+% displacement convention
+\draw[-{Stealth[length=1.5mm,width=1.1mm]}, line width=0.5pt, black!70] (9*\dx-0.10,0.45) -- (9*\dx+0.36,0.45);
+\draw[line width=0.5pt, black!70] (9*\dx-0.10,0.36) -- (9*\dx-0.10,0.54);
+\node[lbl, anchor=south] at (9*\dx+0.10,0.50) {$x_{40}$};
+\node[font=\bfseries\small] at (-1.25,0.95) {(a)};
+\end{scope}
+% ---------------- (b) large-amplitude limit: the stiffened spring holds mass 29 ----------------
+\begin{scope}[yshift=-2.25cm]
+\chainrow
+\draw[line width=1.0pt, nlcol] (6*\dx,0.17) -- (6*\dx,0.62);
+\draw[line width=0.8pt, nlcol] (6*\dx-0.30,0.62) -- (6*\dx+0.30,0.62);
+\foreach \gx in {-0.24,-0.12,0,0.12,0.24} {\draw[line width=0.4pt, nlcol] (6*\dx+\gx,0.62) -- ++(0.08,0.10);}
+\node[lbl, anchor=west, text=nlcol!85!black] at (6*\dx+0.42,0.66) {$x_{29}\approx 0$};
+\node[lbl, anchor=west] at (-0.80,0.86) {large amplitude: the stiffened spring holds mass 29};
+\node[font=\bfseries\small] at (-1.25,0.95) {(b)};
+\end{scope}
+\end{tikzpicture}
+\end{document}

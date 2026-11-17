@@ -1,0 +1,6 @@
+{
+  "time": "2026-11-10 23:07:11",
+  "reason": "Endpoint continuation leaves an uncovered reference interval between the lower main family and the endpoint family.",
+  "selection_rule": "Choose the highest not-yet-attempted original census-grid amplitude strictly inside a FULL coverage gap, requiring a periodic full-model rest record. Form a phase-average P1 shooting guess, then try each cycle state. Apply each corrected FULL root at that same amplitude to every reduced model. Recompute FULL gaps after all models finish; stop when no eligible unattempted grid point lies in a gap.",
+  "unchanged": "Primary census grid/data, bases/dimensions, integration tolerances, step limits and score rules. Numerical joins use the endpoint addendum criteria; failures and any remaining gaps are reported."
+}

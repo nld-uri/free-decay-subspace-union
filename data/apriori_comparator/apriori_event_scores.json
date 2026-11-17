@@ -1,0 +1,182 @@
+{
+ "common_main_range": [
+  0.1,
+  1131.3926267226948
+ ],
+ "units": {
+  "KRY12b": {
+   "raw_full": {
+    "tau": 0.9129554655870445,
+    "n_events_full": 105,
+    "matched": 91,
+    "unmatched": 9
+   },
+   "raw_common": {
+    "tau": 0.9129554655870445,
+    "n_events_full": 83,
+    "matched": 72,
+    "unmatched": 7
+   },
+   "refined_full": {
+    "tau": 0.9129554655870445,
+    "n_events_full": 94,
+    "matched": 90,
+    "unmatched": 7
+   },
+   "refined_common": {
+    "tau": 0.9129554655870445,
+    "n_events_full": 71,
+    "matched": 70,
+    "unmatched": 6
+   },
+   "coverage": [
+    [
+     0.1,
+     1747.7894611197569
+    ]
+   ],
+   "gaps": [],
+   "audit": {
+    "brackets": 118,
+    "failed": 0
+   },
+   "traces": [
+    [
+     "main",
+     0.08,
+     1760.0,
+     "target_reached"
+    ],
+    [
+     "gap49_projected_FULL_up",
+     1437.604,
+     1759.1,
+     "target_reached"
+    ],
+    [
+     "gap49_projected_FULL_down",
+     1045.976,
+     1437.6,
+     "joined_existing_trace"
+    ],
+    [
+     "phaseavg47_up_up",
+     972.612,
+     1354.0,
+     "joined_existing_trace"
+    ],
+    [
+     "phaseavg47_up_down",
+     909.452,
+     1427.9,
+     "joined_existing_trace"
+    ],
+    [
+     "phaseavg50_up_up",
+     1747.789,
+     1762.3,
+     "target_reached"
+    ],
+    [
+     "phaseavg50_up_down",
+     1574.464,
+     1844.6,
+     "stopped_before_target"
+    ]
+   ]
+  },
+  "KRY12a": {
+   "raw_full": {
+    "tau": 0.805668016194332,
+    "n_events_full": 105,
+    "matched": 89,
+    "unmatched": 18
+   },
+   "raw_common": {
+    "tau": 0.805668016194332,
+    "n_events_full": 83,
+    "matched": 71,
+    "unmatched": 17
+   },
+   "refined_full": {
+    "tau": 0.805668016194332,
+    "n_events_full": 94,
+    "matched": 85,
+    "unmatched": 13
+   },
+   "refined_common": {
+    "tau": 0.805668016194332,
+    "n_events_full": 71,
+    "matched": 68,
+    "unmatched": 13
+   },
+   "coverage": [
+    [
+     0.1,
+     1747.7894611197569
+    ]
+   ],
+   "gaps": [],
+   "audit": {
+    "brackets": 210,
+    "failed": 0
+   },
+   "traces": [
+    [
+     "main",
+     0.08,
+     1756.0,
+     "target_reached"
+    ],
+    [
+     "seed35_up",
+     92.116,
+     118.6,
+     "returned_to_seed_orbit"
+    ],
+    [
+     "seed35_down",
+     92.116,
+     118.6,
+     "returned_to_seed_orbit"
+    ],
+    [
+     "seed47_up",
+     972.612,
+     1749.7,
+     "target_reached"
+    ],
+    [
+     "seed47_down",
+     0.08,
+     972.6,
+     "target_reached"
+    ],
+    [
+     "phaseavg49_up_up",
+     1274.33,
+     1591.7,
+     "joined_existing_trace"
+    ],
+    [
+     "phaseavg49_up_down",
+     1331.092,
+     1845.6,
+     "stopped_before_target"
+    ],
+    [
+     "phaseavg50_up_up",
+     1747.789,
+     1762.5,
+     "target_reached"
+    ],
+    [
+     "phaseavg50_up_down",
+     1579.783,
+     1839.2,
+     "stopped_before_target"
+    ]
+   ]
+  }
+ }
+}
