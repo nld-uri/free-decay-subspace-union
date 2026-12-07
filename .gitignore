@@ -20,5 +20,8 @@ data/apriori_comparator/transfer/
 data/apriori_comparator/shadow_apriori/results/continuation/
 data/apriori_comparator/shadow_apriori/results/event_audit/
 data/distributed_probe/census/
+data/stage1_mechanisms/census_1a/
+data/stage2_membrane/census_M1/
+data/stage2_membrane/census_M2/
 data/study/.continuation_writers.lock
 data/study/logs/

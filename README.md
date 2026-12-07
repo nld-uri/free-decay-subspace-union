@@ -1,6 +1,6 @@
 # Missing directions: code and stored results
 
-Code and stored results for D. Chelidze, "Missing directions: why reduced models of forced nonlinear structures invent chaos, and how a free decay finds them," manuscript in preparation for *Nonlinear Dynamics* (2026).
+Code and stored results for D. Chelidze, "Missing directions: why reduced models of forced nonlinear structures invent chaos, and how a free decay finds them," manuscript prepared for *Journal of Sound and Vibration* (2026).
 Nonlinear Dynamics Laboratory, University of Rhode Island.
 Archive DOI: [10.5281/zenodo.24237520](https://doi.org/10.5281/zenodo.24237520) (reserved; it is published when the paper is submitted).
 License: code MIT (`LICENSE`); stored data under `data/` and in `data.tar.gz` CC BY 4.0 (`LICENSE-DATA`). Citation: `CITATION.cff`.
@@ -21,8 +21,8 @@ at the fast end.
 - **Test 1.** Adding the three shapes K^-1 g, g and Kg to nine linear modes (M9F3) gives agreement tau = 0.913, leaves 5
   spurious aperiodic records, keeps 11 of the 12 real ones, matches 90 of 94 full-model bifurcation candidates, and holds at
   two other forcing frequencies.
-- **Test 2.** A free decay of the stiffening chain runs from the pinned limit to the free one. Windowed characteristic value
-  decomposition with a merge returns the union of the two modal sets without a model (U12a). It ties the basis built from free
+- **Test 2.** A free decay of the stiffening chain runs from the pinned limit toward the free one. Windowed characteristic value
+  decomposition with a merge returns the union of the two modal sets without knowledge of the spring location (U12a, using linear modes only as tracking references). It ties the basis built from free
   and pinned modes (FP12) and lies 0.07 to 0.10 below M9F3. POD and SOD of the same record discard the spring direction,
   because almost nothing moves there.
 - **The twist.** The shapes that decide the response type carry about a thousandth of the motion, so a basis can fit the
@@ -67,7 +67,9 @@ frequency, with stability and an audit of every bifurcation candidate.
 | `src/comparators_sod/` | SOD bases (`build_sod.py`) and exchange bases (`build_hybrids.py`); their census (`run_new_units.py`); the frequency-selection probe of the full model (`probe_full.py`); the census at the two further frequencies (`run_transfer.py`); scoring (`score_new_units.py`, `score_transfer.py`, `response_class_breakdown.py`, `stability_compare.py`); continuation of SOD12 and the exchange bases (`setup_shadow.py`, `drive_swaps.py`) |
 | `src/comparators_apriori/` | bases built from the model (`build_apriori.py`, `build_apriori2.py`, `build_apriori3.py`); their census at the three frequencies (`run_apriori*.py`); scoring (`score_apriori.py`, `score_apriori_transfer.py`, `score_apriori_ladder.py`); leverage map (`locate_nonlinearity.py`), share of the motion carried by the shapes (`motion_share.py`), force representation over all bases (`force_representation.py`); continuation of M9F3 and M10F2 (`setup_shadow_apriori.py`, `drive_apriori.py`) and of FP12, CB12 and M10S2 (`setup_shadow_apriori2.py`, `drive_apriori2.py`) |
 | `src/distributed_probe/` | the distributed-nonlinearity probe cited under Limitations (`dist_systems.py`, `probe_step1.py`, `probe_score.py`; `probe_step2.py` and `probe_step3.py` are the later steps, which its stopping rule did not reach) |
-| `src/manuscript/` | macro, table and figure generators (`export_*.py`, `plot_*.py`, `portrait_strobe_check.py`, `check_jacobian_P12.py`), the identity checks (`check_kb_identity.py`, `check_family_members.py`), the TikZ source of the chain schematic (`chain_schematic.tex`) and a reference-ordering tool for the manuscript source (`order_references.py`) |
+| `src/stage1_mechanisms/` | Stage 1 mechanistic experiments on the 40-DOF chain: balanced realizations (`run_1a_balanced_realization.py`), noise floor and census-independent releases (`run_1b_noise_and_blind.py`), exact multi-branch Floquet stability audit (`run_1c_exact_continuation.py`), and `plot_stage1_summary.py` |
+| `src/stage2_membrane/` | Stage 2 second-structure benchmark (`membrane_common.py`, `run_membrane_benchmark.py`, `calibrate_membrane.py`, `plot_stage2_second_structure.py`) and clamped--clamped FE Euler--Bernoulli beam control (`beam_common.py`, `calibrate_fe_beam.py`, `calibrate_fe_beam_modal.py`) |
+| `src/manuscript/` | macro, table and figure generators (`export_*.py`, `export_stage12_U12.py`, `plot_*.py`, `plot_stage12_U12.py`, `portrait_strobe_check.py`, `check_jacobian_P12.py`), the identity checks (`check_kb_identity.py`, `check_family_members.py`), the TikZ sources of the chain and membrane schematics (`chain_schematic.tex`, `membrane_schematic.tex`), and a reference-ordering tool for the manuscript source (`order_references.py`) |
 | `tools/` | `check_reproduction.py` (headline numbers from the stored records), `verify_manifest.py` (data checksums) |
 | `data/` | small stored inputs and results, in git; the large records are unpacked here from the Zenodo tarball |
 
@@ -86,6 +88,8 @@ Git holds the small files (`MANIFEST.sha256`, column 2 = `git`). These are:
 - every score and information file that the export scripts read (`*_scores.json`, `events12_scores.json`,
   `apriori_info*.json`, `transfer_protocol.json`, `response_class_breakdown.json`, `stability_compare.json`,
   `locate_nonlinearity.json`, `motion_share.json`, `force_representation.json`, `probe_FPU.json`, `probe_FND.json`);
+- `data/stage1_mechanisms/`: JSON results (`results_1a_br12.json`, `results_1b_noise_blind.json`, `results_1c_*.json`), bases (`*.npz`), and `STAGE1_SUMMARY.md`;
+- `data/stage2_membrane/`: 2D Q1 FE membrane and beam probe JSONs (`results_stage2.json`, `results_stage2_g_aligned_diagnostic.json`, `calibration_*.json`, `membrane_protocol.*`), bases (`*.npz`), and `STAGE2_SUMMARY.md`;
 - the small configuration files of the continuation work trees (`*/shadow_*/`).
 
 The Zenodo record (10.5281/zenodo.24237520) adds `data.tar.gz` (column 2 = `zenodo`) with the large records:
@@ -98,7 +102,8 @@ The Zenodo record (10.5281/zenodo.24237520) adds `data.tar.gz` (column 2 = `zeno
 - the continuation traces and event audits (`study/results`, `sod_comparator/shadow_swaps/results`,
   `apriori_comparator/shadow_apriori/results`);
 - the frequency-selection probe (`sod_comparator/probe`) and the distributed-nonlinearity probe (`distributed_probe/census`);
-- the full-model census used for the release energy and continuation seeds (`freedecay/*.pkl`).
+- the full-model census used for the release energy and continuation seeds (`freedecay/*.pkl`);
+- the Stage 1 balanced-realization census (`stage1_mechanisms/census_1a`) and Stage 2 2D membrane census (`stage2_membrane/census_M1`, `stage2_membrane/census_M2`).
 
 Unpack it in the repository root and check it:
 
@@ -124,9 +129,9 @@ below 12.
 | stage | command | time |
 |---|---|---|
 | quick check | `python tools/check_reproduction.py` | 6 s |
-| macros and tables | `python src/manuscript/export_results_U12.py`, then `export_events_U12.py`, `export_swaps_U12.py`, `export_transfer_U12.py`, `export_arc_U12.py` | 1 s each |
+| macros and tables | `python src/manuscript/export_results_U12.py`, then `export_events_U12.py`, `export_swaps_U12.py`, `export_transfer_U12.py`, `export_arc_U12.py`, `export_stage12_U12.py` | 1 s each |
 | portraits and Jacobian check | `python src/manuscript/plot_portraits_U12.py`, then `portrait_strobe_check.py`, `check_jacobian_P12.py` | 2-30 s, 1 s, 10 s |
-| figures | `python src/manuscript/plot_figures_U12.py`, `plot_arc_U12.py`; `pdflatex src/manuscript/chain_schematic.tex` | 30 s, 25 s, 2 s |
+| figures | `python src/manuscript/plot_figures_U12.py`, `plot_arc_U12.py`, `plot_stage12_U12.py`; `pdflatex src/manuscript/chain_schematic.tex` and `membrane_schematic.tex` | 30 s, 25 s, 5 s, 2 s each |
 | identity checks | `python src/manuscript/check_kb_identity.py`, `check_family_members.py` | < 1 s |
 | bases | `python src/identification/build_ladder.py`, `src/comparators_sod/build_sod.py`, `build_hybrids.py`, `src/comparators_apriori/build_apriori.py`, `build_apriori2.py`, `build_apriori3.py` | 1 s each |
 | scores from records | `python src/scoring/score_census12.py`, `src/comparators_sod/score_new_units.py`, `score_transfer.py`, `response_class_breakdown.py`, `stability_compare.py`, `src/comparators_apriori/score_apriori.py`, `score_apriori_transfer.py`, `score_apriori_ladder.py`, `src/continuation/score_events12.py` | 1-5 s each |
@@ -178,13 +183,18 @@ with the matching setup script, or copy `data/study` without `results/continuati
 | Fig. 7 (Floquet multipliers of MD12, U12a, M9F3) | `arc_bifurcations.pdf` | `plot_arc_U12.py` |
 | Table 4 (three frequencies) | `tables/arc_freq.tex` | `export_arc_U12.py` |
 | Fig. 8 (three frequencies) | `arc_frequencies.pdf` | `plot_arc_U12.py` |
+| Table 5 (balanced-realization checks) | `tables/br12_census.tex` | `export_stage12_U12.py` |
+| Fig. 9 (mechanistic checks) | `arc_stage1_mechanisms.pdf` | `plot_stage12_U12.py` |
+| Fig. 10 (the membrane) | `membrane_schematic.pdf` | `membrane_schematic.tex` |
+| Table 6 (2D membrane census) | `tables/stage2_census.tex` | `export_stage12_U12.py` |
+| Fig. 11 (2D membrane results) | `arc_stage2_structure.pdf` | `plot_stage12_U12.py` |
 | supplement figures | `system_and_workflow.pdf`, `singular_values.pdf`, `census_P12.pdf`, `period_one_errors.pdf`, `ladder_tau.pdf`, `second_release.pdf`, `continued_stability.pdf` | `plot_figures_U12.py` |
 | supplement, attractor portraits | `portraits.pdf` | `plot_portraits_U12.py` |
 | supplement tables | `tables/tolerances.tex`, `families.tex`, `angles.tex`, `census.tex`, `comparisons.tex`, `classes.tex`, `ladder_full.tex`, `second_release.tex` | `export_results_U12.py` |
 | supplement tables | `tables/pinned_residuals.tex`, `force_representation.tex` | `export_arc_U12.py` |
 | supplement tables | `tables/swaps.tex` | `export_swaps_U12.py` |
 | supplement tables | `tables/transfer_probe.tex`, `transfer_hist.tex` | `export_transfer_U12.py` |
-| numbers in the text | `results_macros.tex`, `events_macros.tex`, `swaps_macros.tex`, `transfer_macros.tex`, `arc_macros.tex`, `portraits_macros.tex`, `jacobian_macros.tex` | `export_results_U12.py`, `export_events_U12.py`, `export_swaps_U12.py`, `export_transfer_U12.py`, `export_arc_U12.py`, `portrait_strobe_check.py`, `check_jacobian_P12.py` |
+| numbers in the text | `results_macros.tex`, `events_macros.tex`, `swaps_macros.tex`, `transfer_macros.tex`, `arc_macros.tex`, `stage12_macros.tex`, `portraits_macros.tex`, `jacobian_macros.tex` | `export_results_U12.py`, `export_events_U12.py`, `export_swaps_U12.py`, `export_transfer_U12.py`, `export_arc_U12.py`, `export_stage12_U12.py`, `portrait_strobe_check.py`, `check_jacobian_P12.py` |
 
 All of these are written to `OUTPUT_ROOT/manuscript/`. The supplementary material refers to the scripts as `code/<name>.py`;
 in this archive they are in `src/manuscript/`.

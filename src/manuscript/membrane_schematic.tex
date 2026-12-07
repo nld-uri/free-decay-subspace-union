@@ -1,0 +1,157 @@
+% Schematic of the 2D consistent-mass FE square membrane (Sect. 5.5). Compiles standalone to membrane_schematic.pdf.
+\documentclass[tikz,border=3pt,10pt]{standalone}
+\usepackage{amsmath,amssymb,bm}
+\usetikzlibrary{decorations.pathmorphing,arrows.meta,calc}
+\definecolor{nlcol}{HTML}{D95319}
+\definecolor{dmpcol}{HTML}{0072BD}
+\tikzset{
+  nl spring/.style = {line width=0.7pt, nlcol, decorate, decoration={coil, aspect=0.55, segment length=1.2mm, amplitude=0.95mm, pre length=1.0mm, post length=1.0mm}},
+  stem/.style = {line width=0.6pt, black!75},
+  force/.style = {-{Stealth[length=2.0mm,width=1.5mm]}, line width=0.85pt, black!88},
+  lbl/.style = {font=\scriptsize, black!80},
+  nodeint/.style = {circle, draw=black!55, fill=white, line width=0.35pt, minimum size=1.05mm, inner sep=0pt},
+  nodepl/.style = {circle, fill=black!45, minimum size=0.95mm, inner sep=0pt},
+  pinhatch/.style = {line width=0.35pt, nlcol!85!black},
+}
+% horizontal overhead ground anchor centered at (#1,#2), hatching above
+\newcommand{\topanchor}[3][black!75]{%
+  \draw[line width=0.7pt, #1] (#2-0.20,#3) -- (#2+0.20,#3);
+  \foreach \gx in {-0.15,-0.05,0.05,0.15} {\draw[line width=0.35pt, #1] (#2+\gx,#3) -- ++(0.07,0.09);}}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+
+% ==================== (a) 2.5D oblique FE mesh ====================
+\begin{scope}
+\node[font=\bfseries\small] at (-0.42,3.25) {(a)};
+
+% Coordinate map: X = 0.60*i + 0.34*j, Y = -0.10*i + 0.30*j
+\coordinate (C00) at (0,0);
+\coordinate (C70) at (4.20,-0.70);
+\coordinate (C77) at (6.58,1.40);
+\coordinate (C07) at (2.38,2.10);
+
+\fill[black!3] (C00) -- (C70) -- (C77) -- (C07) -- cycle;
+
+% Highlight one representative Q1 element: i in [5,6], j in [1,2]
+\fill[black!13] (3.34,-0.20) -- (3.94,-0.30) -- (4.28,0.00) -- (3.68,0.10) -- cycle;
+\draw[line width=0.55pt, black!75] (3.34,-0.20) -- (3.94,-0.30) -- (4.28,0.00) -- (3.68,0.10) -- cycle;
+
+% Interior mesh lines (i=1..6, j=1..6)
+\foreach \i in {1,...,6} {
+  \draw[line width=0.35pt, black!40] ({0.60*\i},{-0.10*\i}) -- ({0.60*\i+2.38},{-0.10*\i+2.10});
+}
+\foreach \j in {1,...,6} {
+  \draw[line width=0.35pt, black!40] ({0.34*\j},{0.30*\j}) -- ({4.20+0.34*\j},{-0.70+0.30*\j});
+}
+
+% Fixed Dirichlet boundary frame with outward hatching
+\draw[line width=1.05pt, black!82] (C00) -- (C70) -- (C77) -- (C07) -- cycle;
+\foreach \t in {0.4,0.9,...,6.7} {
+  \draw[line width=0.32pt, black!55] ({0.60*\t},{-0.10*\t}) -- ++(-0.07,-0.10);
+  \draw[line width=0.32pt, black!55] ({0.60*\t+2.38},{-0.10*\t+2.10}) -- ++(0.07,0.10);
+  \draw[line width=0.32pt, black!55] ({0.34*\t},{0.30*\t}) -- ++(-0.10,0.07);
+  \draw[line width=0.32pt, black!55] ({4.20+0.34*\t},{-0.70+0.30*\t}) -- ++(0.10,-0.07);
+}
+
+% All 36 interior nodes
+\foreach \i in {1,...,6} {
+  \foreach \j in {1,...,6} {
+    \node[nodeint] at ({0.60*\i+0.34*\j},{-0.10*\i+0.30*\j}) {};
+  }
+}
+
+% Active nodes: (2,3)->(2.22,0.70), (2,5)->(2.90,1.30), (4,5)->(4.10,1.10)
+\coordinate (Nf) at (2.22,0.70);
+\coordinate (Nd) at (2.90,1.30);
+\coordinate (Ng) at (4.10,1.10);
+
+% Harmonic forcing at (2,3)
+\fill[black!85] (Nf) circle (1.7pt);
+\draw[stem] (Nf) -- (2.22,2.05);
+\draw[force] (2.22,2.00) -- (2.22,2.68);
+\node[lbl, anchor=east] at (2.10,2.50) {$A\cos\varOmega t$};
+
+% Localized dashpot at (2,5) (Case M2)
+\draw[line width=0.6pt, dmpcol] (Nd) -- (2.90,2.14);
+\draw[line width=0.7pt, dmpcol] (2.77,2.14) -- (3.03,2.14);
+\draw[line width=0.7pt, dmpcol] (2.74,2.24) -- (2.74,2.52) -- (3.06,2.52) -- (3.06,2.24);
+\draw[line width=0.7pt, dmpcol] (2.90,2.14) -- (2.90,2.35);
+\draw[line width=0.9pt, dmpcol] (2.79,2.35) -- (3.01,2.35);
+\draw[line width=0.6pt, dmpcol] (2.90,2.52) -- (2.90,2.78);
+\topanchor[dmpcol]{2.90}{2.78}
+\node[draw=dmpcol!90!black, fill=dmpcol!30, line width=0.55pt, minimum size=2.9mm, inner sep=0pt, scale=0.45] at (Nd) {};
+\node[lbl, text=dmpcol!85!black, anchor=south, align=center] at (2.90,2.90) {$\hat c_{\mathrm d}$\\[-1pt]{\tiny (Case M2)}};
+
+% Nonlinear grounded spring at (4,5)
+\draw[line width=0.6pt, nlcol] (Ng) -- (4.10,1.98);
+\draw[nl spring] (4.10,1.98) -- (4.10,2.74);
+\draw[-{Stealth[length=1.4mm,width=1.0mm]}, line width=0.5pt, nlcol] (3.88,2.16) -- (4.34,2.56);
+\topanchor[nlcol]{4.10}{2.74}
+\draw[draw=nlcol!90!black, fill=nlcol!30, line width=0.6pt] (Ng) circle (1.9pt);
+\node[lbl, text=nlcol!85!black, anchor=south west] at (4.32,2.42) {$f(s)=k_2s^2+k_3s^3$};
+\node[lbl, text=nlcol!85!black, anchor=south west] at (4.32,2.10) {$s=\hat{\bm g}^{\mathsf T}\bm y$};
+
+% Q1 element callout + clean edge/boundary labels outside the mesh
+\draw[-{Stealth[length=1.3mm,width=0.9mm]}, line width=0.45pt, black!65] (4.92,-0.56) -- (3.92,-0.12);
+\node[lbl, anchor=west, align=left] at (4.96,-0.58) {Q1 element\\[-1pt]{\tiny $h=1/7$, consistent $\bm M_{\mathrm e}$}};
+\node[lbl, rotate=-9.46, anchor=south] at (5.68,1.65) {$x=0$ on boundary};
+\node[lbl, anchor=north, rotate=-9.46] at (1.95,-0.52) {$L=1$ ($7$ elements)};
+\node[lbl, anchor=south east, rotate=41.4] at (1.02,1.14) {$L=1$};
+\end{scope}
+
+% ==================== (b) Plan view & large-amplitude limit ====================
+\begin{scope}[xshift=7.75cm, yshift=-0.02cm]
+\def\ds{0.48}
+\pgfmathsetmacro{\S}{7*\ds}
+\node[font=\bfseries\small] at (-0.65,3.27) {(b)};
+\node[lbl, anchor=west] at (-0.10,3.62) {plan view \& large-amplitude pinned limit};
+
+% Grid background + interior lines
+\fill[black!3] (0,0) rectangle (\S,\S);
+\foreach \k in {1,...,6} {
+  \draw[line width=0.32pt, black!35] (\k*\ds,0) -- (\k*\ds,\S);
+  \draw[line width=0.32pt, black!35] (0,\k*\ds) -- (\S,\k*\ds);
+  \node[font=\tiny, black!65, anchor=north] at (\k*\ds,-0.05) {\k};
+  \node[font=\tiny, black!65, anchor=east] at (-0.05,\k*\ds) {\k};
+}
+\node[font=\tiny, black!70, anchor=north] at (3.5*\ds,-0.30) {node index $i$};
+\node[font=\tiny, black!70, rotate=90, anchor=south] at (-0.34,3.5*\ds) {node index $j$};
+
+% Fixed boundary with outward hatching
+\draw[line width=1.0pt, black!82] (0,0) rectangle (\S,\S);
+\foreach \t in {0.25,0.55,...,3.25} {
+  \draw[line width=0.32pt, black!55] (\t,0) -- ++(-0.07,-0.08);
+  \draw[line width=0.32pt, black!55] (\t,\S) -- ++(0.07,0.08);
+  \draw[line width=0.32pt, black!55] (0,\t) -- ++(-0.08,0.07);
+  \draw[line width=0.32pt, black!55] (\S,\t) -- ++(0.08,-0.07);
+}
+
+% Interior dots
+\foreach \i in {1,...,6} {
+  \foreach \j in {1,...,6} {
+    \node[nodepl] at (\i*\ds,\j*\ds) {};
+  }
+}
+
+% Active nodes in plan view (tinted fill matches black!3 grid cleanly)
+\fill[black!85] (2*\ds,3*\ds) circle (1.7pt);
+\node[lbl, fill=black!3, inner sep=1pt, anchor=north] at (2*\ds,2.56*\ds) {$\hat{\bm b}\;(2,3)$};
+
+\node[draw=dmpcol!90!black, fill=dmpcol!30, line width=0.55pt, minimum size=2.9mm, inner sep=0pt, scale=0.45] at (2*\ds,5*\ds) {};
+\node[lbl, text=dmpcol!85!black, fill=black!3, inner sep=1pt, anchor=south] at (2*\ds,5.42*\ds) {$\hat{\bm d}\;(2,5)$};
+
+% Nonlinear spring node (4,5) with pinned limit symbol & callout
+\draw[draw=nlcol!90!black, fill=nlcol!30, line width=0.65pt] (4*\ds,5*\ds) circle (2.0pt);
+\draw[line width=0.75pt, nlcol] (4*\ds,5*\ds+0.07) -- (4*\ds,5*\ds+0.27);
+\draw[line width=0.75pt, nlcol] (4*\ds-0.17,5*\ds+0.27) -- (4*\ds+0.17,5*\ds+0.27);
+\foreach \gx in {-0.12,-0.04,0.04,0.12} {\draw[pinhatch] (4*\ds+\gx,5*\ds+0.27) -- ++(0.05,0.07);}
+\draw[-{Stealth[length=1.2mm,width=0.9mm]}, line width=0.45pt, nlcol!85!black] (\S+0.14,5*\ds+0.08) -- (4.24*\ds,5.06*\ds);
+\node[lbl, text=nlcol!85!black, anchor=west, align=left] at (\S+0.16,5*\ds+0.08) {$\hat{\bm g}\;(4,5)$\\[-1pt]{\tiny $s\approx 0$ (pinned)}};
+
+% Damping case summary below plan view
+\node[lbl, anchor=north west, align=left] at (0,-0.58) {Case M1: Rayleigh ($\zeta_1=\zeta_3=0.01$)\\[-1pt]Case M2: $+\,\hat c_{\mathrm d}\hat{\bm d}\hat{\bm d}^{\mathsf T}$ ($\hat c_{\mathrm d}=1.174$)};
+\end{scope}
+
+\end{tikzpicture}
+\end{document}
