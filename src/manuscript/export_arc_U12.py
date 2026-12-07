@@ -223,6 +223,7 @@ assert RF['MD12']['matched'] > max(RF['CB12']['matched'], RF['M10S2']['matched']
 assert sorted(RF, key=lambda u: -RF[u]['unmatched'])[:2] == ['MD12', 'CB12']
 mac('AuditBracketsAll', str(sum(AE['units'][u]['audit']['brackets'] for u in ('KRY12b', 'KRY12a', 'LP12', 'CB12', 'MC12'))))
 mac('AuditFailedAll', str(sum(AE['units'][u]['audit']['failed'] for u in ('KRY12b', 'KRY12a', 'LP12', 'CB12', 'MC12'))))
+assert M['AuditFailedFthree'] == '0' and M['AuditFailedFtwo'] == '0'   # supplement: 'with no failed correction in either case'
 # ---- the two limiting linear systems: free chain and chain pinned at the spring ----
 I3 = json.load(open(AP / 'apriori_info3.json')); B3 = np.load(AP / 'apriori_bases3.npz'); FR = json.load(open(AP / 'force_representation.json'))
 keep = [i for i in range(n) if i != 28]; wp2, Vp = np.linalg.eigh(K[np.ix_(keep, keep)]); Pm = np.zeros((n, n - 1)); Pm[keep, :] = Vp

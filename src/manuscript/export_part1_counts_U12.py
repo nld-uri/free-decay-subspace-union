@@ -222,6 +222,7 @@ def main():
     for u in ('U12a', 'M9F3'):
         ov = sum(1 for r in lost_rows if r[0] == u and r[5] == 'lost')
         put(f'lostp1_{u}_overlap', ov, 'derived')
+        assert ov == 0, (u, ov)        # text: no spurious amplitude of U12a or M9F3 lies where a stable P1 solution was lost
         add(f'LostOverlap{MACRO[u]}', str(ov))
         add(f'LostSpAmp{MACRO[u]}', str(per_basis[u]['spur_amp']))
     rho = spearman([per_basis[u]['lost_all'] for u in per_basis], [per_basis[u]['spur_rec'] for u in per_basis])
@@ -278,6 +279,17 @@ def main():
     put('clean_rest_full_matches', cl['full_matches'], 'results_1b_noise_blind.json')
     put('clean_rest_n_scored', cl['n_scored'], 'results_1b_noise_blind.json')
     add('StoredRestTauU', f"{S['U12a']['rest']['tau']:.3f}")
+    # 140 dB against clean, as records and amplitudes. The noise census uses the rest history: one record per
+    # amplitude, so among its full-periodic records at A >= 50 the spurious amplitudes are the spurious records.
+    rest_hp = [r for r in S['U12a']['rows'] if r['ic'] == 'rest' and r['A'] >= 50 and PERIODIC(r['full'])]
+    assert len(rest_hp) == len({r['j'] for r in rest_hp}) == cl['n_hp_A50'] == N['rest_census_scores']['snr_140']['n_hp_A50']
+    add('AmpRestNHp', str(len(rest_hp))); put('noise_rest_full_periodic_amplitudes_A50', len(rest_hp), 'apriori_scores.json rows')
+    for key, z in (('clean', 'Clean'), ('snr_140', 'SnrOneForty')):
+        v = N['rest_census_scores'][key]['spur_ap']
+        put(f'noise_{key}_spurious_records_A50', v, 'results_1b_noise_blind.json')
+        put(f'noise_{key}_spurious_amplitudes_A50', v, 'equal to records (one rest record per amplitude)')
+        add(f'AmpRest{z}Spur', str(v))
+    assert N['rest_census_scores']['snr_140']['spur_ap'] <= cl['spur_ap']   # text: the spurious count does not rise at 140 dB
     put('stored_U12a_rest_tau', round(S['U12a']['rest']['tau'], 4), 'apriori_scores.json')
 
     # ---- 6. Membrane frequency probe (findings R1-05, R2-08) ----

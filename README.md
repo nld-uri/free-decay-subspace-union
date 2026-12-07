@@ -23,7 +23,7 @@ at the fast end.
   two other forcing frequencies.
 - **Test 2.** A free decay of the stiffening chain, released in modes chosen from the forced census (target-informed), runs from the pinned limit toward the free one. Windowed characteristic value
   decomposition with a merge returns the union of the two modal sets without knowledge of the spring location (U12a, using linear modes only as tracking references). On noise-free data it ties the basis built from free
-  and pinned modes (FP12) and lies 0.07 to 0.10 below M9F3; it degrades from 140 dB signal-to-noise ratio and fails at 100 dB.
+  and pinned modes (FP12) and lies 0.07 to 0.10 below M9F3; its agreement degrades from 140 dB signal-to-noise ratio, and it fails at 100 dB.
   On the membrane the decay-built basis is not better than POD12 or FP12. POD and SOD of the same record discard the spring direction,
   because almost nothing moves there.
 - **The twist.** The shapes that decide the response type carry about a thousandth of the motion, so a basis can fit the
