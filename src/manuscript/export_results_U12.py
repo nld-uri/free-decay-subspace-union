@@ -305,6 +305,8 @@ rows = ["\\begin{tabular}{@{}rlrrrrr@{}}", "\\toprule",
         "$P$ & Union cutoff & Union & MT & MD & POD & SOD\\\\\\midrule"]
 cut = {9: 'direct SVD', 10: '$10^{-3}$', 11: '$10^{-4}$', 12: '$10^{-6}$'}
 uname = {9: 'U9b', 10: 'U10a', 11: 'U11a', 12: 'U12a'}
+# printed names carry only dimension and construction (data keys keep the stored labels U9b, U10a, U11a)
+shown = {'U9b': 'SVD9', 'U10a': 'U10', 'U11a': 'U11'}
 for P in (9, 10, 11, 12):
     rows.append(f"{P} & {cut[P]} & {LS[uname[P]]['tau']:.3f} & {LS[f'MT{P}']['tau']:.3f} & {LS[f'MD{P}']['tau']:.3f} & {LS[f'POD{P}']['tau']:.3f} & {NU[f'SOD{P}']['rest']['tau']:.3f}\\\\")
 rows += ["\\bottomrule", "\\end{tabular}"]
@@ -322,7 +324,7 @@ rows = ["\\begin{tabular}{@{}rlrrrrr@{}}", "\\toprule",
 for P in (9, 10, 11, 12):
     for u in (uname[P], f'MT{P}', f'MD{P}', f'POD{P}'):
         sc_ = LS[u]; ee = [r['err'] for r in sc_['rows'] if r.get('err') is not None]
-        rows.append(f"{P} & {u} & {sc_['tau']:.3f} & {sc_['tau_A50']:.3f} & {sc_['aper_where_full_P']} & {np.median(ee):.4f} & {len(ee)}\\\\")
+        rows.append(f"{P} & {shown.get(u, u)} & {sc_['tau']:.3f} & {sc_['tau_A50']:.3f} & {sc_['aper_where_full_P']} & {np.median(ee):.4f} & {len(ee)}\\\\")
     q = NU[f'SOD{P}']['rest']
     rows.append(f"{P} & SOD{P} & {q['tau']:.3f} & {q['tau_A50']:.3f} & {q['aper']} & {q['med_err']:.4f} & {q['n_err']}\\\\")
     if P < 12: rows.append("\\addlinespace")

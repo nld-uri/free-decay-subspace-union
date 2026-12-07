@@ -7,10 +7,12 @@ import sys as _sys, pathlib as _pl
 _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))
 import paths as PT
 import json
+import pickle
 
 ROOT = PT.out('manuscript')
 PT.out('manuscript', 'tables')
 S1 = PT.STAGE1
+PB = PT.PB
 S2 = PT.STAGE2
 
 
@@ -184,23 +186,41 @@ def main():
     am = json.load(open(arc_p)) if arc_p.exists() else {}
     nfp = am.get('ArcNfullP', 85)
     ap = lambda key, default: f"{am[key]} of {nfp}" if key in am else f"{default} of {nfp}"
+    # Amplitude counts beside record counts at 2.05 w1. Full-model types come from the stored census rows
+    # (apriori_scores.json); BR12 reduced types from the stored census_1a records. Spurious rule of the
+    # writers: A >= 50, full model periodic, reduced CH, QP or UND; record counts asserted against storage.
+    PERIODIC = lambda t: t.startswith('P') and t[1:].isdigit()
+    APER = ('CH', 'QP', 'UND')
+    SAP = json.load(open(PB / 'apriori_comparator_2026-11-16' / 'apriori_scores.json'))
+    fullrows = {(r['j'], r['ic']): r for r in SAP['KRY12b']['rows']}
+    amp_full = len({k[0] for k, r in fullrows.items() if r['A'] >= 50 and PERIODIC(r['full'])})
+    def amp_rows(rows, n_rec):
+        sp = [r for r in rows if r['A'] >= 50 and PERIODIC(r['full']) and r['red'] in APER]
+        assert len(sp) == n_rec, (len(sp), n_rec)
+        return f"{len({r['j'] for r in sp})} of {amp_full}"
+    def amp_br(u):
+        red = {(r['j'], r['ic']): r for r in (pickle.load(open(p, 'rb'))['record'] for p in sorted((S1 / 'census_1a' / 'w_main' / u).glob('*.pkl')))}
+        assert set(red) == set(fullrows), u
+        rows = [dict(j=k[0], A=fullrows[k]['A'], full=fullrows[k]['full'], red=red[k]['type']) for k in fullrows]
+        return amp_rows(rows, d1a['scores']['w_main'][u]['all']['spur'])
+    amp_m9 = amp_rows(SAP['KRY12b']['rows'], int(am.get('ArcSpShthree', 5))); amp_u = amp_rows(SAP['U12a']['rows'], int(am.get('ArcSpU', 9)))
     br_lines = [
-        r'\begin{tabular}{@{}lrrrrrrr@{}}',
+        r'\begin{tabular}{@{}lrrrrrrrr@{}}',
         r'\toprule',
-        r'Basis & $\operatorname{lev}_{29}$ & $\operatorname{res}(\bm{g})$ & $\tau$ & $\tau$, $A\geq 50$ & Spurious ap. & $\tau_{\mathrm{rest}}$ ($1.03\omega_3$) & $\tau_{\mathrm{rest}}$ ($1.03\omega_2$)\\\midrule',
+        r'Basis & $\operatorname{lev}_{29}$ & $\operatorname{res}(\bm{g})$ & $\tau$ & $\tau$, $A\geq 50$ & Spurious ap. & Ampl. & $\tau_{\mathrm{rest}}$ ($1.03\omega_3$) & $\tau_{\mathrm{rest}}$ ($1.03\omega_2$)\\\midrule',
     ]
     br_rows = [
-        ('M9F3', '1.000', '0.000', str(am.get('ArcTauShthree', '0.913')), str(am.get('ArcTauHiShthree', '0.832')), ap('ArcSpShthree', 5),
+        ('M9F3', '1.000', '0.000', str(am.get('ArcTauShthree', '0.913')), str(am.get('ArcTauHiShthree', '0.832')), ap('ArcSpShthree', 5), amp_m9,
          f3(d1a['scores']['w3']['KRY12b']['rest']['tau']), f3(d1a['scores']['w2']['KRY12b']['rest']['tau'])),
-        ('U12a', str(am.get('LevU', '0.994')), str(am.get('UresG', '0.079')), str(am.get('ArcTauU', '0.812')), str(am.get('ArcTauHiU', '0.568')), ap('ArcSpU', 9),
+        ('U12a', str(am.get('LevU', '0.994')), str(am.get('UresG', '0.079')), str(am.get('ArcTauU', '0.812')), str(am.get('ArcTauHiU', '0.568')), ap('ArcSpU', 9), amp_u,
          f3(d1a['scores']['w3']['U12a']['rest']['tau']), f3(d1a['scores']['w2']['U12a']['rest']['tau'])),
         ('BR12\\_so', f3(d1a['geometry']['BR12_so']['lev29']), f3(d1a['geometry']['BR12_so']['res_g']),
          f3(d1a['scores']['w_main']['BR12_so']['all']['tau']), f3(d1a['scores']['w_main']['BR12_so']['all']['tau_hi']),
-         f"{d1a['scores']['w_main']['BR12_so']['all']['spur']} of {d1a['scores']['w_main']['BR12_so']['all']['n_hp']}",
+         f"{d1a['scores']['w_main']['BR12_so']['all']['spur']} of {d1a['scores']['w_main']['BR12_so']['all']['n_hp']}", amp_br('BR12_so'),
          f3(d1a['scores']['w3']['BR12_so']['rest']['tau']), f3(d1a['scores']['w2']['BR12_so']['rest']['tau'])),
         ('BR12\\_fo', f3(d1a['geometry']['BR12_fo']['lev29']), f3(d1a['geometry']['BR12_fo']['res_g']),
          f3(d1a['scores']['w_main']['BR12_fo']['all']['tau']), f3(d1a['scores']['w_main']['BR12_fo']['all']['tau_hi']),
-         f"{d1a['scores']['w_main']['BR12_fo']['all']['spur']} of {d1a['scores']['w_main']['BR12_fo']['all']['n_hp']}",
+         f"{d1a['scores']['w_main']['BR12_fo']['all']['spur']} of {d1a['scores']['w_main']['BR12_fo']['all']['n_hp']}", amp_br('BR12_fo'),
          f3(d1a['scores']['w3']['BR12_fo']['rest']['tau']), f3(d1a['scores']['w2']['BR12_fo']['rest']['tau'])),
     ]
     for r in br_rows:
@@ -210,11 +230,26 @@ def main():
 
     # --- Table: Stage 2 2D FE Membrane (M1 & M2) ---
     order = ['M10F2', 'M9F3', 'FP12', 'POD12', 'U12', 'BR12_fo', 'BR12_so', 'MD12', 'M10S2', 'CB12', 'MT12']
+    # Membrane amplitude counts from the stored census records (census_M1, census_M2). Spurious rule of
+    # the Stage 2 writer: A >= A_hi, full model P<k>, reduced CH, QP or UND; records asserted against 'spur'.
+    a_hi = float(d2['protocol']['A_hi'])
+    mem_amp, mem_namp = {}, {}
+    for case in ('M1', 'M2'):
+        cdir = S2 / f'census_{case}'
+        load = lambda u: {(r['j'], r['ic']): r for r in (pickle.load(open(p, 'rb'))['record'] for p in sorted((cdir / u).glob('*.pkl')))}
+        full = load('FULL')
+        hp = [k for k, r in full.items() if r['A'] >= a_hi and PERIODIC(r['type'])]
+        mem_namp[case] = len({k[0] for k in hp})
+        for u in order:
+            red = load(u)
+            sp = [k for k in hp if red[k]['type'] in APER]
+            assert len(sp) == d2['scores'][case]['units'][u]['spur'], (case, u, len(sp))
+            mem_amp[(case, u)] = len({k[0] for k in sp})
     t2_lines = [
-        r'\begin{tabular}{@{}lrrrrrrrr@{}}',
+        r'\begin{tabular}{@{}lrrrrrrrrrr@{}}',
         r'\toprule',
-        r' & \multicolumn{4}{c}{Case M1 (Rayleigh, $n=71$)} & \multicolumn{4}{c}{Case M2 (Non-prop.\ dashpot, $n=75$)}\\\cmidrule(lr){2-5}\cmidrule(l){6-9}',
-        r'Basis & $\operatorname{res}(\bm{g})$ & $\tau$ & $\tau_{\mathrm{hi}}$ & Spurious & $\operatorname{res}(\bm{g})$ & $\tau$ & $\tau_{\mathrm{hi}}$ & Spurious\\\midrule',
+        r' & \multicolumn{5}{c}{Case M1 (Rayleigh, $n=71$)} & \multicolumn{5}{c}{Case M2 (Non-prop.\ dashpot, $n=75$)}\\\cmidrule(lr){2-6}\cmidrule(l){7-11}',
+        r'Basis & $\operatorname{res}(\bm{g})$ & $\tau$ & $\tau_{\mathrm{hi}}$ & Spurious & Ampl. & $\operatorname{res}(\bm{g})$ & $\tau$ & $\tau_{\mathrm{hi}}$ & Spurious & Ampl.\\\midrule',
     ]
     for u in order:
         s1 = d2['scores']['M1']['units'][u]
@@ -223,11 +258,25 @@ def main():
         g2 = d2['geometry']['M2'][u]
         lbl = u.replace('_', r'\_')
         t2_lines.append(
-            f"{lbl} & {f3(g1['res_g'])} & {f3(s1['tau'])} & {f3(s1['tau_hi'])} & {s1['spur']} of {s1['n_hp_hi']} & "
-            f"{f3(g2['res_g'])} & {f3(s2['tau'])} & {f3(s2['tau_hi'])} & {s2['spur']} of {s2['n_hp_hi']}\\\\"
+            f"{lbl} & {f3(g1['res_g'])} & {f3(s1['tau'])} & {f3(s1['tau_hi'])} & {s1['spur']} of {s1['n_hp_hi']} & {mem_amp[('M1', u)]} of {mem_namp['M1']} & "
+            f"{f3(g2['res_g'])} & {f3(s2['tau'])} & {f3(s2['tau_hi'])} & {s2['spur']} of {s2['n_hp_hi']} & {mem_amp[('M2', u)]} of {mem_namp['M2']}\\\\"
         )
+    _p1 = ROOT / 'part1_macros.tex'
+    if _p1.exists():                                                   # cross-check with export_part1_counts_U12.py
+        import re
+        P1 = dict(re.findall(r'\\newcommand\{\\(\w+)\}\{([^}]*)\}', _p1.read_text()))
+        MN = {'M9F3': 'MNineFThree', 'M10F2': 'MTenFTwo', 'FP12': 'FPTwelve', 'U12': 'UTwelve', 'MD12': 'MDTwelve', 'M10S2': 'MTenSTwo',
+              'CB12': 'CBTwelve', 'POD12': 'PODTwelve', 'MT12': 'MTTwelve', 'BR12_so': 'BRso', 'BR12_fo': 'BRfo'}
+        for case, cz in (('M1', 'One'), ('M2', 'Two')):
+            assert int(P1[f'Mem{cz}AmpNHpHi']) == mem_namp[case]
+            for u in order:
+                assert int(P1[f'Mem{cz}{MN[u]}AmpSp']) == mem_amp[(case, u)], (case, u)
+        assert int(P1['AmpNfullP']) == amp_full and int(P1['AmpSpMNineFThree']) == int(amp_m9.split()[0]) and int(P1['AmpSpUTwelveA']) == int(amp_u.split()[0])
     t2_lines.extend([r'\bottomrule', r'\end{tabular}'])
     (ROOT / 'tables/stage2_census.tex').write_text('\n'.join(t2_lines) + '\n')
+    # amplitude counts of the balanced reductions on the chain (2.05 w1), for the running text
+    add('BRsoAmpSp', br_rows[2][6].split()[0]); add('BRfoAmpSp', br_rows[3][6].split()[0])
+    (ROOT / 'stage12_macros.tex').write_text('\n'.join(macros) + '\n')
     print('Wrote stage12_macros.tex, tables/br12_census.tex, tables/stage2_census.tex cleanly.')
 
 

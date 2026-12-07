@@ -361,20 +361,49 @@ assert sh == sorted(sh, reverse=True) and len(set(sh)) == 4                     
 assert T['w3']['KRY12a']['fa_matched'] < T['w3']['KRY12b']['fa_matched'] and T['w3']['U12a']['fa_matched'] < T['w3']['KRY12a']['fa_matched']
 # ---- tables ----
 def row(k, cells): return f"{NAME[k]} & " + ' & '.join(cells) + r"\\"
-t = [r"\begin{tabular}{@{}lrrrrrr@{}}", r"\toprule",
-     r"Basis & $\tau$ & $\tau$, held-out & $\tau$, $A<50$ & $\tau$, $A\geq50$ & Spurious ap. & Real ap. reproduced\\\midrule"]
+# Amplitude counts beside record counts. Spurious rule of the census writers: A >= 50, full model
+# periodic (any period), reduced CH, QP or UND; record counts are asserted against the stored 'aper'/'spur',
+# amplitude counts against part1_macros.tex (export_part1_counts_U12.py) when that file exists.
+PERIODIC = lambda t: t.startswith('P') and t[1:].isdigit()
+def spamp(rows, n_rec):
+    sp = [r for r in rows if r['A'] >= 50 and PERIODIC(r['full']) and r['red'] in ('CH', 'QP', 'UND')]
+    assert len(sp) == n_rec, (len(sp), n_rec)
+    return len({r['j'] for r in sp})
+def nampP(rows): return len({r['j'] for r in rows if r['A'] >= 50 and PERIODIC(r['full'])})
+NA = {'orig': nampP(S['KRY12b']['rows']), 'w3': nampP(T['w3']['KRY12b']['rows']), 'w2': nampP(T['w2']['KRY12b']['rows'])}
+for k in ORDER:
+    assert nampP(S[FILE[k]]['rows']) == NA['orig'] and all(nampP(T[fq][FILE[k]]['rows']) == NA[fq] for fq in ('w3', 'w2'))
+AMP = {k: {'orig': spamp(S[FILE[k]]['rows'], S[FILE[k]]['all']['aper']),
+           'w3': spamp(T['w3'][FILE[k]]['rows'], T['w3'][FILE[k]]['spur']),
+           'w2': spamp(T['w2'][FILE[k]]['rows'], T['w2'][FILE[k]]['spur'])} for k in ORDER}
+_p1 = ROOT / 'part1_macros.tex'
+if _p1.exists():
+    import re as _re
+    P1 = dict(_re.findall(r'\\newcommand\{\\(\w+)\}\{([^}]*)\}', _p1.read_text()))
+    _MN = {'Shthree': 'MNineFThree', 'Shtwo': 'MTenFTwo', 'FP': 'FPTwelve', 'U': 'UTwelveA', 'Unit': 'MTenUTwo', 'MD': 'MDTwelve',
+           'Stwo': 'MTenSTwo', 'CB': 'CBTwelve', 'POD': 'PODTwelve', 'SOD': 'SODTwelve', 'MT': 'MTTwelve'}
+    assert (int(P1['AmpNfullP']), int(P1['AmpNfullPThree']), int(P1['AmpNfullPTwo'])) == (NA['orig'], NA['w3'], NA['w2'])
+    for k in ORDER:
+        assert int(P1['AmpSp' + _MN[k]]) == AMP[k]['orig'], k
+        for fq, z in (('w3', 'Three'), ('w2', 'Two')):
+            if 'AmpSp' + _MN[k] + z in P1:
+                assert int(P1['AmpSp' + _MN[k] + z]) == AMP[k][fq], (k, fq)
+t = [r"\begin{tabular}{@{}lrrrrrrr@{}}", r"\toprule",
+     r"Basis & $\tau$ & $\tau$, held-out & $\tau$, $A<50$ & $\tau$, $A\geq50$ & Spurious ap. & Ampl. & Real ap. reproduced\\\midrule"]
 for k in ORDER:
     s = S[FILE[k]]
     t.append(row(k, [f"{s['all']['tau']:.3f}", f"{s['held']['tau']:.3f}", f"{s['brk']['tau_lo']:.3f}", f"{s['all']['tau_A50']:.3f}",
-                     f"{s['all']['aper']} of {s['all']['n_fullP_A50']}", f"{s['brk']['full_aperiodic_matched']} of {s['brk']['full_aperiodic']}"]))
+                     f"{s['all']['aper']} of {s['all']['n_fullP_A50']}", f"{AMP[k]['orig']} of {NA['orig']}",
+                     f"{s['brk']['full_aperiodic_matched']} of {s['brk']['full_aperiodic']}"]))
 t += [r"\bottomrule", r"\end{tabular}"]; (ROOT / 'tables' / 'arc_census.tex').write_text('\n'.join(t) + '\n')
-t = [r"\begin{tabular}{@{}lrrrrrrrr@{}}", r"\toprule",
-     r"& \multicolumn{3}{c}{$\tau$} & \multicolumn{3}{c}{Spurious ap.} & \multicolumn{2}{c}{Real ap. reproduced}\\",
-     r"\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-9}",
-     f"Basis & $2.05\\,\\omega_1$ & $1.03\\,\\omega_3$ & $1.03\\,\\omega_2$ & of {S['KRY12b']['all']['n_fullP_A50']} & of {T['w3']['KRY12b']['n_hp']} & of {T['w2']['KRY12b']['n_hp']} & of {S['KRY12b']['brk']['full_aperiodic']} & of {T['w3']['KRY12b']['n_fa']}" + r"\\\midrule"]
+t = [r"\begin{tabular}{@{}lrrrrrrrrrrr@{}}", r"\toprule",
+     r"& \multicolumn{3}{c}{$\tau$} & \multicolumn{3}{c}{Spurious ap.} & \multicolumn{3}{c}{Amplitudes} & \multicolumn{2}{c}{Real ap.}\\",
+     r"\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}\cmidrule(lr){11-12}",
+     f"Basis & $2.05\\,\\omega_1$ & $1.03\\,\\omega_3$ & $1.03\\,\\omega_2$ & of {S['KRY12b']['all']['n_fullP_A50']} & of {T['w3']['KRY12b']['n_hp']} & of {T['w2']['KRY12b']['n_hp']} & of {NA['orig']} & of {NA['w3']} & of {NA['w2']} & of {S['KRY12b']['brk']['full_aperiodic']} & of {T['w3']['KRY12b']['n_fa']}" + r"\\\midrule"]
 for k in ORDER:
     s = S[FILE[k]]; a3 = T['w3'][FILE[k]]; a2 = T['w2'][FILE[k]]
     t.append(row(k, [f"{s['all']['tau']:.3f}", f"{a3['tau']:.3f}", f"{a2['tau']:.3f}", str(s['all']['aper']), str(a3['spur']), str(a2['spur']),
+                     str(AMP[k]['orig']), str(AMP[k]['w3']), str(AMP[k]['w2']),
                      str(s['brk']['full_aperiodic_matched']), str(a3['fa_matched'])]))
 t += [r"\bottomrule", r"\end{tabular}"]; (ROOT / 'tables' / 'arc_freq.tex').write_text('\n'.join(t) + '\n')
 t = [r"\begin{tabular}{@{}lrrrr@{}}", r"\toprule", r"Basis & $P=9$ & $P=10$ & $P=11$ & $P=12$\\\midrule",

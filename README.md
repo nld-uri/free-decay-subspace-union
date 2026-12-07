@@ -2,7 +2,7 @@
 
 Code and stored results for D. Chelidze, "Missing directions: why reduced models of forced nonlinear structures invent chaos, and how a free decay finds them," manuscript prepared for *Journal of Sound and Vibration* (2026).
 Nonlinear Dynamics Laboratory, University of Rhode Island.
-Archive DOI: [10.5281/zenodo.24237520](https://doi.org/10.5281/zenodo.24237520) (reserved; it is published when the paper is submitted).
+Archive DOI: [10.5281/zenodo.24237520](https://doi.org/10.5281/zenodo.24237520) (reserved, not yet published; the link resolves once the record is published).
 License: code MIT (`LICENSE`); stored data under `data/` and in `data.tar.gz` CC BY 4.0 (`LICENSE-DATA`). Citation: `CITATION.cff`.
 
 ## What the paper shows
@@ -10,8 +10,8 @@ License: code MIT (`LICENSE`); stored data under `data/` and in `data.tar.gz` CC
 Reduced-order models of strongly forced nonlinear structures can respond chaotically where the structure itself is periodic.
 On a forty-mass chain with one quadratic-cubic spring at mass 29, six standard twelve-coordinate bases do this in 23 to 55 of
 the 85 strongly forced records (A >= 50) in which the chain is periodic. These bases come from modal truncation, the
-static modal derivative, POD, SOD, Craig-Bampton reduction and static augmentation of both inputs. The most accurate of them
-invents the most chaos.
+static modal derivative, POD, SOD, Craig-Bampton reduction and static augmentation of both inputs. At 2.05 w1, the most accurate of them on matched
+period-one records invents the most chaos; this does not carry over to the other two frequencies.
 
 The paper tests one explanation: these bases cannot represent the structure's response to its own nonlinear force. That force
 always acts in one direction, g = e_29, so the response to it is the one-parameter family (K - lambda I)^-1 g. The family runs
@@ -19,17 +19,18 @@ from the static shape K^-1 g, through the modes of the chain pinned at the sprin
 at the fast end.
 
 - **Test 1.** Adding the three shapes K^-1 g, g and Kg to nine linear modes (M9F3) gives agreement tau = 0.913, leaves 5
-  spurious aperiodic records, keeps 11 of the 12 real ones, matches 90 of 94 full-model bifurcation candidates, and holds at
+  spurious aperiodic records (at 1 of 17 amplitudes), keeps 11 of the 12 real ones, matches 90 of 94 full-model bifurcation candidates, and holds at
   two other forcing frequencies.
-- **Test 2.** A free decay of the stiffening chain runs from the pinned limit toward the free one. Windowed characteristic value
-  decomposition with a merge returns the union of the two modal sets without knowledge of the spring location (U12a, using linear modes only as tracking references). It ties the basis built from free
-  and pinned modes (FP12) and lies 0.07 to 0.10 below M9F3. POD and SOD of the same record discard the spring direction,
+- **Test 2.** A free decay of the stiffening chain, released in modes chosen from the forced census (target-informed), runs from the pinned limit toward the free one. Windowed characteristic value
+  decomposition with a merge returns the union of the two modal sets without knowledge of the spring location (U12a, using linear modes only as tracking references). On noise-free data it ties the basis built from free
+  and pinned modes (FP12) and lies 0.07 to 0.10 below M9F3; it degrades from 140 dB signal-to-noise ratio and fails at 100 dB.
+  On the membrane the decay-built basis is not better than POD12 or FP12. POD and SOD of the same record discard the spring direction,
   because almost nothing moves there.
 - **The twist.** The shapes that decide the response type carry about a thousandth of the motion, so a basis can fit the
   response and still mistake its type.
 
-Every number, table and figure of the paper and its supplement is produced by this code from the model; there are no measured
-data. The stored records let every table, macro and figure be regenerated without integration. The census and continuation
+Tables, figures, and the macros that print results in the paper and its supplement are produced by this code from the model;
+there are no measured data. A few run settings and rounded bounds are typed in the text. The stored records let every table, macro and figure be regenerated without integration. The census and continuation
 can be recomputed with the archived engine.
 
 ## Basis names
@@ -50,8 +51,8 @@ can be recomputed with the archived engine.
 | exchange bases | `MDu84`, `MDu40`, `Um84`, `Um40` | MD12 or U12a with one of their two differing directions exchanged | `comparators_sod/build_hybrids.py` | `MDu84`, `MDu40` |
 | two- and three-shape ladders | `KRa9`-`KRa11`, `KRb9`-`KRb11` | modes 1 to P-2 + K^-1 g, g; modes 1 to P-3 + K^-1 g, g, Kg | `comparators_apriori/build_apriori2.py` | no |
 
-The full model is `FULL`. The three forcing frequencies are 2.05 w1 (original; `census`), 1.03 w3 (`transfer/w3`) and
-1.03 w2 (`transfer/w2`). The last column marks the bases whose period-one branches were continued at the original
+The full model is `FULL`. The three forcing frequencies are 2.05 w1 (primary; `census`), 1.03 w3 (`transfer/w3`) and
+1.03 w2 (`transfer/w2`). The last column marks the bases whose period-one branches were continued at the primary
 frequency, with stability and an audit of every bifurcation candidate.
 
 ## Layout
@@ -67,8 +68,8 @@ frequency, with stability and an audit of every bifurcation candidate.
 | `src/comparators_sod/` | SOD bases (`build_sod.py`) and exchange bases (`build_hybrids.py`); their census (`run_new_units.py`); the frequency-selection probe of the full model (`probe_full.py`); the census at the two further frequencies (`run_transfer.py`); scoring (`score_new_units.py`, `score_transfer.py`, `response_class_breakdown.py`, `stability_compare.py`); continuation of SOD12 and the exchange bases (`setup_shadow.py`, `drive_swaps.py`) |
 | `src/comparators_apriori/` | bases built from the model (`build_apriori.py`, `build_apriori2.py`, `build_apriori3.py`); their census at the three frequencies (`run_apriori*.py`); scoring (`score_apriori.py`, `score_apriori_transfer.py`, `score_apriori_ladder.py`); leverage map (`locate_nonlinearity.py`), share of the motion carried by the shapes (`motion_share.py`), force representation over all bases (`force_representation.py`); continuation of M9F3 and M10F2 (`setup_shadow_apriori.py`, `drive_apriori.py`) and of FP12, CB12 and M10S2 (`setup_shadow_apriori2.py`, `drive_apriori2.py`) |
 | `src/distributed_probe/` | the distributed-nonlinearity probe cited under Limitations (`dist_systems.py`, `probe_step1.py`, `probe_score.py`; `probe_step2.py` and `probe_step3.py` are the later steps, which its stopping rule did not reach) |
-| `src/stage1_mechanisms/` | Stage 1 mechanistic experiments on the 40-DOF chain: balanced realizations (`run_1a_balanced_realization.py`), noise floor and census-independent releases (`run_1b_noise_and_blind.py`), exact multi-branch Floquet stability audit (`run_1c_exact_continuation.py`), and `plot_stage1_summary.py` |
-| `src/stage2_membrane/` | Stage 2 second-structure benchmark (`membrane_common.py`, `run_membrane_benchmark.py`, `calibrate_membrane.py`, `plot_stage2_second_structure.py`) and clamped--clamped FE Euler--Bernoulli beam control (`beam_common.py`, `calibrate_fe_beam.py`, `calibrate_fe_beam_modal.py`) |
+| `src/stage1_mechanisms/` | Balanced-realization, noise, and stability checks on the 40-DOF chain: balanced realizations (`run_1a_balanced_realization.py`), noise floor and census-independent releases (`run_1b_noise_and_blind.py`), exact multi-branch Floquet stability audit (`run_1c_exact_continuation.py`), and `plot_stage1_summary.py` |
+| `src/stage2_membrane/` | Second-structure (membrane) benchmark (`membrane_common.py`, `run_membrane_benchmark.py`, `calibrate_membrane.py`, `plot_stage2_second_structure.py`) and clamped--clamped FE Euler--Bernoulli beam control (`beam_common.py`, `calibrate_fe_beam.py`, `calibrate_fe_beam_modal.py`) |
 | `src/manuscript/` | macro, table and figure generators (`export_*.py`, `export_stage12_U12.py`, `plot_*.py`, `plot_stage12_U12.py`, `portrait_strobe_check.py`, `check_jacobian_P12.py`), the identity checks (`check_kb_identity.py`, `check_family_members.py`), the TikZ sources of the chain and membrane schematics (`chain_schematic.tex`, `membrane_schematic.tex`), and a reference-ordering tool for the manuscript source (`order_references.py`) |
 | `tools/` | `check_reproduction.py` (headline numbers from the stored records), `verify_manifest.py` (data checksums) |
 | `data/` | small stored inputs and results, in git; the large records are unpacked here from the Zenodo tarball |
@@ -94,7 +95,7 @@ Git holds the small files (`MANIFEST.sha256`, column 2 = `git`). These are:
 
 The Zenodo record (10.5281/zenodo.24237520) adds `data.tar.gz` (column 2 = `zenodo`) with the large records:
 
-- the five-history census of the full model and of every P = 12 basis at the original frequency (`study/results/census`,
+- the five-history census of the full model and of every P = 12 basis at the primary frequency (`study/results/census`,
   `sod_comparator/census`, `apriori_comparator/census`);
 - the census at 1.03 w3 and 1.03 w2 of the full model and every basis (`sod_comparator/transfer`,
   `apriori_comparator/transfer`);
@@ -103,7 +104,7 @@ The Zenodo record (10.5281/zenodo.24237520) adds `data.tar.gz` (column 2 = `zeno
   `apriori_comparator/shadow_apriori/results`);
 - the frequency-selection probe (`sod_comparator/probe`) and the distributed-nonlinearity probe (`distributed_probe/census`);
 - the full-model census used for the release energy and continuation seeds (`freedecay/*.pkl`);
-- the Stage 1 balanced-realization census (`stage1_mechanisms/census_1a`) and Stage 2 2D membrane census (`stage2_membrane/census_M1`, `stage2_membrane/census_M2`).
+- the balanced-realization census (`stage1_mechanisms/census_1a`) and the 2D membrane census (`stage2_membrane/census_M1`, `stage2_membrane/census_M2`).
 
 Unpack it in the repository root and check it:
 
@@ -174,7 +175,7 @@ with the matching setup script, or copy `data/study` without `results/continuati
 | Fig. 1 (the failure) | `arc_failure.pdf` | `plot_arc_U12.py` |
 | Fig. 2 (the chain) | `chain_schematic.pdf` | `chain_schematic.tex` |
 | Fig. 3 (the three shapes) | `arc_shapes.pdf` | `plot_arc_U12.py` |
-| Table 1 (census at the original frequency) | `tables/arc_census.tex` | `export_arc_U12.py` |
+| Table 1 (census at the primary frequency) | `tables/arc_census.tex` | `export_arc_U12.py` |
 | Fig. 4 (Test 1) | `arc_test1.pdf` | `plot_arc_U12.py` |
 | Table 2 (two- and three-shape ladders) | `tables/arc_ladder.tex` | `export_arc_U12.py` |
 | Fig. 5 (decay record and leverage) | `arc_leverage.pdf` | `plot_arc_U12.py` |
@@ -186,7 +187,9 @@ with the matching setup script, or copy `data/study` without `results/continuati
 | Table 5 (balanced-realization checks) | `tables/br12_census.tex` | `export_stage12_U12.py` |
 | Fig. 9 (mechanistic checks) | `arc_stage1_mechanisms.pdf` | `plot_stage12_U12.py` |
 | Fig. 10 (the membrane) | `membrane_schematic.pdf` | `membrane_schematic.tex` |
-| Table 6 (2D membrane census) | `tables/stage2_census.tex` | `export_stage12_U12.py` |
+| Table 6 (stable-P1 agreement at the two further frequencies) | `tables/partb_stability.tex` | `export_part1_counts_U12.py` |
+| Table 7 (2D membrane census) | `tables/stage2_census.tex` | `export_stage12_U12.py` |
+| Tables A.1 and A.2 (notation) | typed in the manuscript | none |
 | Fig. 11 (2D membrane results) | `arc_stage2_structure.pdf` | `plot_stage12_U12.py` |
 | supplement figures | `system_and_workflow.pdf`, `singular_values.pdf`, `census_P12.pdf`, `period_one_errors.pdf`, `ladder_tau.pdf`, `second_release.pdf`, `continued_stability.pdf` | `plot_figures_U12.py` |
 | supplement, attractor portraits | `portraits.pdf` | `plot_portraits_U12.py` |
@@ -194,7 +197,6 @@ with the matching setup script, or copy `data/study` without `results/continuati
 | supplement tables | `tables/pinned_residuals.tex`, `force_representation.tex` | `export_arc_U12.py` |
 | supplement tables | `tables/swaps.tex` | `export_swaps_U12.py` |
 | supplement tables | `tables/transfer_probe.tex`, `transfer_hist.tex` | `export_transfer_U12.py` |
-| numbers in the text | `results_macros.tex`, `events_macros.tex`, `swaps_macros.tex`, `transfer_macros.tex`, `arc_macros.tex`, `stage12_macros.tex`, `portraits_macros.tex`, `jacobian_macros.tex` | `export_results_U12.py`, `export_events_U12.py`, `export_swaps_U12.py`, `export_transfer_U12.py`, `export_arc_U12.py`, `export_stage12_U12.py`, `portrait_strobe_check.py`, `check_jacobian_P12.py` |
+| numbers in the text | `results_macros.tex`, `events_macros.tex`, `swaps_macros.tex`, `transfer_macros.tex`, `arc_macros.tex`, `stage12_macros.tex`, `part1_macros.tex`, `portraits_macros.tex`, `jacobian_macros.tex` | `export_results_U12.py`, `export_events_U12.py`, `export_swaps_U12.py`, `export_transfer_U12.py`, `export_arc_U12.py`, `export_stage12_U12.py`, `export_part1_counts_U12.py`, `portrait_strobe_check.py`, `check_jacobian_P12.py` |
 
-All of these are written to `OUTPUT_ROOT/manuscript/`. The supplementary material refers to the scripts as `code/<name>.py`;
-in this archive they are in `src/manuscript/`.
+All of these are written to `OUTPUT_ROOT/manuscript/`.
