@@ -1,0 +1,175 @@
+== membrane
+rows 17250 duplicate keys 0 units 230 per unit {75}
+M1 M10F2__active      spur 6 rec 2 amp of 39/13 tau 0.831 tau_hi 0.727 real-ap 3/5
+M1 M10F2__native      spur 4 rec 2 amp of 39/13 tau 0.873 tau_hi 0.795 real-ap 2/5
+M1 M10F2__nodal       spur 6 rec 2 amp of 39/13 tau 0.859 tau_hi 0.773 real-ap 2/5
+M1 M10F2__r1          spur 0 rec 0 amp of 39/13 tau 0.972 tau_hi 0.955 real-ap 5/5
+M1 M10F2__r2          spur 3 rec 1 amp of 39/13 tau 0.887 tau_hi 0.818 real-ap 5/5
+M1 M10F2__r3          spur 0 rec 0 amp of 39/13 tau 0.908 tau_hi 0.852 real-ap 4/5
+M1 M10F2__r4          spur 6 rec 2 amp of 39/13 tau 0.845 tau_hi 0.750 real-ap 2/5
+M1 M10F2__r5          spur 3 rec 1 amp of 39/13 tau 0.930 tau_hi 0.886 real-ap 5/5
+M1 M10S2__active      spur 15 rec 5 amp of 39/13 tau 0.620 tau_hi 0.386 real-ap 0/5
+M1 M10S2__native      spur 16 rec 6 amp of 39/13 tau 0.648 tau_hi 0.432 real-ap 3/5
+M1 M10S2__nodal       spur 17 rec 6 amp of 39/13 tau 0.662 tau_hi 0.455 real-ap 3/5
+M1 M10S2__r1          spur 7 rec 3 amp of 39/13 tau 0.704 tau_hi 0.523 real-ap 3/5
+M1 M10S2__r2          spur 6 rec 2 amp of 39/13 tau 0.718 tau_hi 0.545 real-ap 3/5
+M1 M10S2__r3          spur 6 rec 2 amp of 39/13 tau 0.746 tau_hi 0.591 real-ap 3/5
+M1 M10S2__r4          spur 16 rec 6 amp of 39/13 tau 0.648 tau_hi 0.432 real-ap 3/5
+M1 M10S2__r5          spur 11 rec 5 amp of 39/13 tau 0.683 tau_hi 0.489 real-ap 0/5
+M1 M11F2              spur 6 rec 2 amp of 39/13 tau 0.817 tau_hi 0.705 real-ap 3/5
+M1 M11S2              spur 15 rec 5 amp of 39/13 tau 0.606 tau_hi 0.364 real-ap 0/5
+M1 M9F2               spur 6 rec 2 amp of 39/13 tau 0.845 tau_hi 0.750 real-ap 2/5
+M1 M9S2               spur 17 rec 6 amp of 39/13 tau 0.620 tau_hi 0.386 real-ap 3/5
+M1 MT11               spur 9 rec 3 amp of 39/13 tau 0.437 tau_hi 0.091 real-ap 0/5
+M1 MT12__active       spur 15 rec 10 amp of 39/13 tau 0.521 tau_hi 0.227 real-ap 5/5
+M1 MT12__native       spur 7 rec 4 amp of 39/13 tau 0.493 tau_hi 0.182 real-ap 2/5
+M1 MT12__nodal        spur 9 rec 3 amp of 39/13 tau 0.437 tau_hi 0.091 real-ap 0/5
+M1 MT12__r1           spur 10 rec 4 amp of 39/13 tau 0.451 tau_hi 0.114 real-ap 1/5
+M1 MT12__r2           spur 7 rec 3 amp of 39/13 tau 0.479 tau_hi 0.159 real-ap 3/5
+M1 MT12__r3           spur 9 rec 3 amp of 39/13 tau 0.437 tau_hi 0.091 real-ap 0/5
+M1 MT12__r4           spur 5 rec 3 amp of 39/13 tau 0.465 tau_hi 0.136 real-ap 0/5
+M1 MT12__r5           spur 11 rec 8 amp of 39/13 tau 0.535 tau_hi 0.250 real-ap 5/5
+M1 MT13               spur 15 rec 10 amp of 39/13 tau 0.521 tau_hi 0.227 real-ap 5/5
+M1 POD12__gal         spur 3 rec 1 amp of 39/13 tau 0.831 tau_hi 0.727 real-ap 0/5
+M1 POD12__native      spur 11 rec 4 amp of 39/13 tau 0.782 tau_hi 0.648 real-ap 1/5
+M1 POD12__r1          spur 9 rec 3 amp of 39/13 tau 0.789 tau_hi 0.659 real-ap 0/5
+M1 POD12__r2          spur 6 rec 2 amp of 39/13 tau 0.761 tau_hi 0.614 real-ap 0/5
+M1 POD12__r3          spur 9 rec 3 amp of 39/13 tau 0.746 tau_hi 0.591 real-ap 3/5
+M1 POD12__r4          spur 9 rec 3 amp of 39/13 tau 0.789 tau_hi 0.659 real-ap 5/5
+M1 POD12__r5          spur 12 rec 4 amp of 39/13 tau 0.676 tau_hi 0.477 real-ap 2/5
+M1 U12__gal           spur 9 rec 3 amp of 39/13 tau 0.732 tau_hi 0.568 real-ap 3/5
+M1 U12__native        spur 12 rec 4 amp of 39/13 tau 0.761 tau_hi 0.614 real-ap 2/5
+M1 U12__r1            spur 11 rec 4 amp of 39/13 tau 0.113 tau_hi 0.182 real-ap 2/5
+M1 U12__r2            spur 12 rec 4 amp of 39/13 tau 0.718 tau_hi 0.545 real-ap 0/5
+M1 U12__r3            spur 9 rec 3 amp of 39/13 tau 0.718 tau_hi 0.545 real-ap 2/5
+M1 U12__r4            spur 9 rec 3 amp of 39/13 tau 0.746 tau_hi 0.591 real-ap 3/5
+M1 U12__r5            spur 9 rec 3 amp of 39/13 tau 0.732 tau_hi 0.568 real-ap 3/5
+M1 stored:BR12_fo     spur 6 rec 2 amp of 39/13 tau 0.732 tau_hi 0.568 real-ap 3/5
+M1 stored:BR12_so     spur 6 rec 2 amp of 39/13 tau 0.803 tau_hi 0.682 real-ap 2/5
+M1 stored:CB12        spur 21 rec 7 amp of 39/13 tau 0.704 tau_hi 0.523 real-ap 5/5
+M1 stored:FP12        spur 8 rec 3 amp of 39/13 tau 0.775 tau_hi 0.636 real-ap 3/5
+M1 stored:M10F2       spur 4 rec 2 amp of 39/13 tau 0.873 tau_hi 0.795 real-ap 2/5
+M1 stored:M10S2       spur 16 rec 6 amp of 39/13 tau 0.648 tau_hi 0.432 real-ap 3/5
+M1 stored:M9F3        spur 9 rec 3 amp of 39/13 tau 0.739 tau_hi 0.580 real-ap 1/5
+M1 stored:MD12        spur 12 rec 4 amp of 39/13 tau 0.634 tau_hi 0.409 real-ap 1/5
+M1 stored:MT12        spur 7 rec 4 amp of 39/13 tau 0.493 tau_hi 0.182 real-ap 2/5
+M1 stored:POD12       spur 11 rec 4 amp of 39/13 tau 0.782 tau_hi 0.648 real-ap 1/5
+M1 stored:U12         spur 12 rec 4 amp of 39/13 tau 0.761 tau_hi 0.614 real-ap 2/5
+M2 M10F2__active      spur 11 rec 4 amp of 45/15 tau 0.733 tau_hi 0.583 real-ap 0/3
+M2 M10F2__native      spur 3 rec 1 amp of 45/15 tau 0.947 tau_hi 0.917 real-ap 3/3
+M2 M10F2__nodal       spur 3 rec 1 amp of 45/15 tau 0.933 tau_hi 0.896 real-ap 3/3
+M2 M10F2__r1          spur 6 rec 2 amp of 45/15 tau 0.880 tau_hi 0.812 real-ap 3/3
+M2 M10F2__r2          spur 9 rec 3 amp of 45/15 tau 0.880 tau_hi 0.812 real-ap 3/3
+M2 M10F2__r3          spur 9 rec 3 amp of 45/15 tau 0.840 tau_hi 0.750 real-ap 3/3
+M2 M10F2__r4          spur 3 rec 1 amp of 45/15 tau 0.960 tau_hi 0.938 real-ap 3/3
+M2 M10F2__r5          spur 4 rec 2 amp of 45/15 tau 0.933 tau_hi 0.896 real-ap 3/3
+M2 M10S2__active      spur 16 rec 6 amp of 45/15 tau 0.613 tau_hi 0.396 real-ap 0/3
+M2 M10S2__native      spur 14 rec 5 amp of 45/15 tau 0.747 tau_hi 0.604 real-ap 3/3
+M2 M10S2__nodal       spur 15 rec 5 amp of 45/15 tau 0.747 tau_hi 0.604 real-ap 3/3
+M2 M10S2__r1          spur 12 rec 5 amp of 45/15 tau 0.747 tau_hi 0.604 real-ap 3/3
+M2 M10S2__r2          spur 12 rec 5 amp of 45/15 tau 0.773 tau_hi 0.646 real-ap 3/3
+M2 M10S2__r3          spur 12 rec 4 amp of 45/15 tau 0.773 tau_hi 0.646 real-ap 3/3
+M2 M10S2__r4          spur 15 rec 5 amp of 45/15 tau 0.747 tau_hi 0.604 real-ap 3/3
+M2 M10S2__r5          spur 13 rec 5 amp of 45/15 tau 0.773 tau_hi 0.646 real-ap 3/3
+M2 M11F2              spur 8 rec 3 amp of 45/15 tau 0.733 tau_hi 0.583 real-ap 0/3
+M2 M11S2              spur 16 rec 6 amp of 45/15 tau 0.633 tau_hi 0.427 real-ap 0/3
+M2 M9F2               spur 3 rec 1 amp of 45/15 tau 0.933 tau_hi 0.896 real-ap 3/3
+M2 M9S2               spur 15 rec 5 amp of 45/15 tau 0.733 tau_hi 0.583 real-ap 3/3
+M2 MT11               spur 5 rec 2 amp of 45/15 tau 0.480 tau_hi 0.188 real-ap 3/3
+M2 MT12__active       spur 12 rec 6 amp of 45/15 tau 0.520 tau_hi 0.250 real-ap 3/3
+M2 MT12__native       spur 7 rec 4 amp of 45/15 tau 0.493 tau_hi 0.208 real-ap 3/3
+M2 MT12__nodal        spur 3 rec 1 amp of 45/15 tau 0.480 tau_hi 0.188 real-ap 3/3
+M2 MT12__r1           spur 6 rec 2 amp of 45/15 tau 0.493 tau_hi 0.208 real-ap 3/3
+M2 MT12__r2           spur 6 rec 2 amp of 45/15 tau 0.440 tau_hi 0.125 real-ap 0/3
+M2 MT12__r3           spur 3 rec 1 amp of 45/15 tau 0.480 tau_hi 0.188 real-ap 3/3
+M2 MT12__r4           spur 4 rec 2 amp of 45/15 tau 0.493 tau_hi 0.208 real-ap 3/3
+M2 MT12__r5           spur 12 rec 5 amp of 45/15 tau 0.520 tau_hi 0.250 real-ap 3/3
+M2 MT13               spur 11 rec 6 amp of 45/15 tau 0.520 tau_hi 0.250 real-ap 3/3
+M2 POD12__gal         spur 9 rec 3 amp of 45/15 tau 0.747 tau_hi 0.604 real-ap 0/3
+M2 POD12__native      spur 9 rec 3 amp of 45/15 tau 0.800 tau_hi 0.688 real-ap 0/3
+M2 POD12__r1          spur 9 rec 3 amp of 45/15 tau 0.760 tau_hi 0.625 real-ap 0/3
+M2 POD12__r2          spur 9 rec 3 amp of 45/15 tau 0.747 tau_hi 0.604 real-ap 0/3
+M2 POD12__r3          spur 6 rec 2 amp of 45/15 tau 0.787 tau_hi 0.667 real-ap 0/3
+M2 POD12__r4          spur 9 rec 3 amp of 45/15 tau 0.760 tau_hi 0.625 real-ap 0/3
+M2 POD12__r5          spur 9 rec 3 amp of 45/15 tau 0.720 tau_hi 0.562 real-ap 0/3
+M2 U12__gal           spur 18 rec 6 amp of 45/15 tau 0.680 tau_hi 0.500 real-ap 0/3
+M2 U12__native        spur 6 rec 2 amp of 45/15 tau 0.720 tau_hi 0.562 real-ap 0/3
+M2 U12__r1            spur 7 rec 3 amp of 45/15 tau 0.680 tau_hi 0.500 real-ap 0/3
+M2 U12__r2            spur 14 rec 5 amp of 45/15 tau 0.640 tau_hi 0.438 real-ap 0/3
+M2 U12__r3            spur 14 rec 5 amp of 45/15 tau 0.693 tau_hi 0.521 real-ap 0/3
+M2 U12__r4            spur 18 rec 6 amp of 45/15 tau 0.640 tau_hi 0.438 real-ap 0/3
+M2 U12__r5            spur 12 rec 4 amp of 45/15 tau 0.707 tau_hi 0.542 real-ap 0/3
+M2 stored:BR12_fo     spur 10 rec 4 amp of 45/15 tau 0.787 tau_hi 0.667 real-ap 0/3
+M2 stored:BR12_so     spur 11 rec 4 amp of 45/15 tau 0.453 tau_hi 0.646 real-ap 0/3
+M2 stored:CB12        spur 18 rec 6 amp of 45/15 tau 0.720 tau_hi 0.562 real-ap 3/3
+M2 stored:FP12        spur 12 rec 4 amp of 45/15 tau 0.773 tau_hi 0.646 real-ap 0/3
+M2 stored:M10F2       spur 3 rec 1 amp of 45/15 tau 0.947 tau_hi 0.917 real-ap 3/3
+M2 stored:M10S2       spur 14 rec 5 amp of 45/15 tau 0.747 tau_hi 0.604 real-ap 3/3
+M2 stored:M9F3        spur 6 rec 2 amp of 45/15 tau 0.880 tau_hi 0.812 real-ap 3/3
+M2 stored:MD12        spur 9 rec 3 amp of 45/15 tau 0.760 tau_hi 0.625 real-ap 2/3
+M2 stored:MT12        spur 7 rec 4 amp of 45/15 tau 0.493 tau_hi 0.208 real-ap 3/3
+M2 stored:POD12       spur 9 rec 3 amp of 45/15 tau 0.800 tau_hi 0.688 real-ap 0/3
+M2 stored:U12         spur 6 rec 2 amp of 45/15 tau 0.720 tau_hi 0.562 real-ap 0/3
+== p_sweep
+{'U', 'MS2', 'MT', 'CB', 'MF2', 'POD', 'SOD', 'MD', 'MF3'} {19, 38}
+9 [4, 14, 1, 7, 11, 3, 11, 9, 13]
+10 [4, 11, 2, 8, 9, 3, 6, 10, 6]
+11 [5, 6, 3, 12, 8, 3, 6, 11, 9]
+12 [1, 2, 1, 6, 7, 5, 9, 9, 11]
+13 [1, 5, 4, 11, 5, 2, 9, 7, 8]
+14 [0, 2, 1, 10, 9, 9, 9, 8, 9]
+15 [0, 2, 1, 7, 10, 9, 8, 3, 8]
+16 [1, None, 2, 9, 3, 9, 9, 11, 10]
+== g_knockout
+A1_R1          255 spur 30 amp 6 of 85 17 tau 0.6538 DIV 0 real-ap 0 / 10
+A1_R2          255 spur 50 amp 10 of 85 17 tau 0.6215 DIV 0 real-ap 10 / 10
+A1_R3          255 spur 45 amp 10 of 85 17 tau 0.6538 DIV 0 real-ap 10 / 10
+A1_m12         255 spur 37 amp 8 of 85 17 tau 0.6397 DIV 0 real-ap 10 / 10
+A3_Fm          255 spur 33 amp 7 of 85 17 tau 0.5061 DIV 0 real-ap 5 / 10
+A3_R1          255 spur 32 amp 7 of 85 17 tau 0.5263 DIV 0 real-ap 0 / 10
+A3_R2          255 spur 40 amp 8 of 85 17 tau 0.5789 DIV 0 real-ap 5 / 10
+A3_R3          255 spur 40 amp 8 of 85 17 tau 0.5648 DIV 0 real-ap 5 / 10
+C2_R1          255 spur 30 amp 6 of 85 17 tau 0.6053 DIV 0 real-ap 5 / 10
+C2_R2          255 spur 45 amp 9 of 85 17 tau 0.4615 DIV 0 real-ap 5 / 10
+C2_R3          255 spur 40 amp 8 of 85 17 tau 0.5425 DIV 0 real-ap 10 / 10
+C2_gKg         255 spur 16 amp 4 of 85 17 tau 0.7308 DIV 0 real-ap 0 / 10
+KO_FP12        255 spur 31 amp 7 of 85 17 tau 0.4980 DIV 0 real-ap 0 / 10
+KO_M9F3_Kig    255 spur 15 amp 3 of 85 17 tau 0.7530 DIV 0 real-ap 0 / 10
+KO_M9F3_g      255 spur 14 amp 4 of 85 17 tau 0.7611 DIV 0 real-ap 0 / 10
+KO_U12a        255 spur 34 amp 7 of 85 17 tau 0.4919 DIV 0 real-ap 0 / 10
+P3_F           255 spur 10 amp 2 of 85 17 tau 0.7004 DIV 0 real-ap 0 / 10
+P3_Fm          255 spur 31 amp 8 of 85 17 tau 0.5587 DIV 0 real-ap 0 / 10
+P3_R1          255 spur 5 amp 1 of 85 17 tau 0.6559 DIV 0 real-ap 0 / 10
+P3_R2          255 spur 0 amp 0 of 85 17 tau 0.6802 DIV 0 real-ap 0 / 10
+P3_R3          255 spur 5 amp 1 of 85 17 tau 0.6680 DIV 0 real-ap 0 / 10
+== leverage_placebo
+DOSE_Kig01     255 spur 10 amp 2 of 85 17 tau 0.7389 DIV 0 real-ap 0 / 10
+DOSE_lev090    255 spur 20 amp 4 of 85 17 tau 0.7166 DIV 0 real-ap 5 / 10
+DOSE_lev099    255 spur 30 amp 6 of 85 17 tau 0.7085 DIV 0 real-ap 5 / 10
+FG_A3          255 spur 25 amp 5 of 85 17 tau 0.6012 DIV 0 real-ap 5 / 10
+FKg_A3         255 spur 5 amp 1 of 85 17 tau 0.6660 DIV 0 real-ap 5 / 10
+L1_A3_R1       255 spur 10 amp 2 of 85 17 tau 0.5891 DIV 0 real-ap 0 / 10
+L1_A3_R2       255 spur 10 amp 2 of 85 17 tau 0.6923 DIV 0 real-ap 5 / 10
+L1_A3_R3       255 spur 5 amp 1 of 85 17 tau 0.6437 DIV 0 real-ap 5 / 10
+L1_C2_R1       255 spur 10 amp 2 of 85 17 tau 0.7085 DIV 0 real-ap 5 / 10
+L1_C2_R2       255 spur 15 amp 3 of 85 17 tau 0.6640 DIV 0 real-ap 0 / 10
+L1_C2_R3       255 spur 15 amp 3 of 85 17 tau 0.6883 DIV 0 real-ap 5 / 10
+L1_P3_R1       255 spur 25 amp 5 of 85 17 tau 0.6478 DIV 0 real-ap 0 / 10
+L1_P3_R2       255 spur 20 amp 4 of 85 17 tau 0.6559 DIV 0 real-ap 0 / 10
+L1_P3_R3       255 spur 15 amp 4 of 85 17 tau 0.6397 DIV 0 real-ap 0 / 10
+L1_P3_n        255 spur 27 amp 6 of 85 17 tau 0.6680 DIV 0 real-ap 0 / 10
+L2_A3_loc      255 spur 20 amp 4 of 85 17 tau 0.7308 DIV 0 real-ap 5 / 10
+L3_A3_K        255 spur 36 amp 8 of 85 17 tau 0.5000 DIV 0 real-ap 5 / 10
+L3_A3_R1       255 spur 34 amp 7 of 85 17 tau 0.4879 DIV 0 real-ap 5 / 10
+L3_A3_R2       255 spur 34 amp 7 of 85 17 tau 0.5000 DIV 0 real-ap 5 / 10
+L3_A3_R3       255 spur 34 amp 7 of 85 17 tau 0.5081 DIV 0 real-ap 5 / 10
+PAIR_A3_R1     255 spur 7 amp 3 of 85 17 tau 0.8178 DIV 0 real-ap 10 / 10
+PAIR_A3_R2     255 spur 13 amp 3 of 85 17 tau 0.8543 DIV 0 real-ap 10 / 10
+PAIR_A3_R3     255 spur 13 amp 4 of 85 17 tau 0.8462 DIV 0 real-ap 10 / 10
+ROT_KO_M9F3_Kig 255 spur 15 amp 3 of 85 17 tau 0.7530 DIV 0 real-ap 0 / 10
+ROT_M10F2      255 spur 8 amp 2 of 85 17 tau 0.8178 DIV 0 real-ap 10 / 10
+ROT_M9F3       255 spur 5 amp 1 of 85 17 tau 0.9150 DIV 0 real-ap 10 / 10
+== lift
+275 Counter({('P1', '1', '0'): 149, ('P2', '1', '0'): 65, ('P3', '1', '0'): 60, ('P6', '1', '0'): 1})
+same orbit 241 max same dist 0.0006783611541096018 max mult 0.9688317652213297
+60 ['idx', 'set', 'basis', 'unit', 'j', 'ic', 'A', 'full_type', 'red_type', 'red_lyap', 'dur_type', 'dur_type_orig', 'dur_period', 'dur_lyap', 'dur_lyap_h1', 'dur_lyap_h2', 'dur_mismatch_min', 'dur_mult_max', 'dur_tc_converged', 'dur_tc_stable', 'dur_tc_mult_max', 'dur_periodic']

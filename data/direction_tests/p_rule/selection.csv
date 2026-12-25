@@ -1,0 +1,11 @@
+rule,primary,pstar_def,cells,exact,within1,within2,chain_cells,chain_within1,membrane_cells,membrane_within1,omega_aware,tie_rank,selected
+H,True,prim,31,26,28,28,9,8,22,20,1,7,True
+FH,True,prim,31,26,28,28,9,8,22,20,1,8,False
+G2,True,prim,31,25,25,25,9,7,22,18,0,0,False
+G3,True,prim,31,25,25,25,9,7,22,18,0,1,False
+L,True,prim,31,24,24,24,9,4,22,20,1,9,False
+F,True,prim,31,20,20,21,9,2,22,18,1,6,False
+E4,True,prim,31,19,19,20,9,1,22,18,0,3,False
+Kgap,True,prim,31,8,8,8,9,2,22,6,0,4,False
+E3,True,prim,31,4,6,6,9,0,22,6,0,2,False
+Kknee,True,prim,31,1,3,3,9,0,22,3,0,5,False

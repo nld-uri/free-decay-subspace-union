@@ -1,0 +1,4 @@
+file,stored_type,recomputed_type,max_abs_diff_strobe_last,stored_wall_s,recomputed_wall_s
+rest_38.pkl,P2,P2,0.0,3.247,5.002
+rest_41.pkl,CH,CH,0.0,8.702,9.08
+rest_46.pkl,CH,CH,0.0,28.75,29.6

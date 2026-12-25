@@ -25,3 +25,6 @@ data/stage2_membrane/census_M1/
 data/stage2_membrane/census_M2/
 data/study/.continuation_writers.lock
 data/study/logs/
+# raw records of the direction tests and the SSM census (data_directions_ssm.tar.gz)
+data/direction_tests/raw/
+data/ssm_comparator/census/

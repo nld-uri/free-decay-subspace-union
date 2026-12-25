@@ -183,7 +183,8 @@ def main():
     arc_p = ROOT / 'arc_macros.json'
     if not arc_p.exists():
         arc_p = ROOT / 'code/arc_macros.json'
-    am = json.load(open(arc_p)) if arc_p.exists() else {}
+    if not arc_p.exists(): raise SystemExit('run export_arc_U12.py first (it writes arc_macros.json)')
+    am = json.load(open(arc_p))
     nfp = am.get('ArcNfullP', 85)
     ap = lambda key, default: f"{am[key]} of {nfp}" if key in am else f"{default} of {nfp}"
     # Amplitude counts beside record counts at 2.05 w1. Full-model types come from the stored census rows

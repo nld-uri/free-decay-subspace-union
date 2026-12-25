@@ -1,0 +1,38 @@
+test,parent_or_arm,child_or_variant,parent_class,child_class,parent_N_ap,child_N_ap,child_tau
+knockout,M9F3,MT12,LOW,HIGH,5 rec / 1 amp,32 rec / 7 amp,0.5040
+knockout,M10F2,MD12,LOW,HIGH,9 rec / 2 amp,38 rec / 9 amp,0.6984
+knockout,U12a,KO_U12a,LOW,HIGH,9 rec / 2 amp,34 rec / 7 amp,0.4919
+knockout,FP12,KO_FP12,LOW,HIGH,13 rec / 3 amp,31 rec / 7 amp,0.4980
+addition,MT12,M9F3,HIGH,LOW,32 rec / 7 amp,5 rec / 1 amp,0.9130
+addition,MD12,M10F2,HIGH,LOW,38 rec / 9 amp,9 rec / 2 amp,0.8057
+addition,POD12,P3_F,HIGH,LOW,23 rec / 5 amp,10 rec / 2 amp,0.7004
+addition,CB12,C2_gKg,HIGH,MID,49 rec / 10 amp,16 rec / 4 amp,0.7308
+placebo_g,A1,M10F2,,LOW,,9 rec / 2 amp,0.8057
+placebo_next,A1,MD12,,HIGH,,38 rec / 9 amp,0.6984
+placebo_mirror,A1,A1_m12,,HIGH,,37 rec / 8 amp,0.6397
+placebo_random,A1,A1_R1,,HIGH,,30 rec / 6 amp,0.6538
+placebo_random,A1,A1_R2,,HIGH,,50 rec / 10 amp,0.6215
+placebo_random,A1,A1_R3,,HIGH,,45 rec / 10 amp,0.6538
+placebo_g,A3,M9F3,,LOW,,5 rec / 1 amp,0.9130
+placebo_next,A3,MT12,,HIGH,,32 rec / 7 amp,0.5040
+placebo_mirror,A3,A3_Fm,,HIGH,,33 rec / 7 amp,0.5061
+placebo_random,A3,A3_R1,,HIGH,,32 rec / 7 amp,0.5263
+placebo_random,A3,A3_R2,,HIGH,,40 rec / 8 amp,0.5789
+placebo_random,A3,A3_R3,,HIGH,,40 rec / 8 amp,0.5648
+placebo_g,P3,P3_F,,LOW,,10 rec / 2 amp,0.7004
+placebo_next,P3,POD12,,HIGH,,23 rec / 5 amp,0.6275
+placebo_mirror,P3,P3_Fm,,HIGH,,31 rec / 8 amp,0.5587
+placebo_random,P3,P3_R1,,LOW,,5 rec / 1 amp,0.6559
+placebo_random,P3,P3_R2,,LOW,,0 rec / 0 amp,0.6802
+placebo_random,P3,P3_R3,,LOW,,5 rec / 1 amp,0.6680
+placebo_g,C2,C2_gKg,,MID,,16 rec / 4 amp,0.7308
+placebo_next,C2,CB12,,HIGH,,49 rec / 10 amp,0.6356
+placebo_random,C2,C2_R1,,HIGH,,30 rec / 6 amp,0.6053
+placebo_random,C2,C2_R2,,HIGH,,45 rec / 9 amp,0.4615
+placebo_random,C2,C2_R3,,HIGH,,40 rec / 8 amp,0.5425
+single_member_removal,M9F3,KO_M9F3_g,LOW,MID,5 rec / 1 amp,14 rec / 4 amp,0.7611
+single_member_removal,M9F3,KO_M9F3_Kig,LOW,MID,5 rec / 1 amp,15 rec / 3 amp,0.7530
+F_KO,,,,False,,LOW children 0 of 4; HIGH 4,
+F_ADD,,,,False,,HIGH children 0 of 4; LOW 3,
+F_PLACEBO,,,,False,,A1:False A3:False P3:True C2:None,
+VERDICT,,,,MIXED,,,

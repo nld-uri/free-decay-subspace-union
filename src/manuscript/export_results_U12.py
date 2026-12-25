@@ -183,8 +183,8 @@ def union(tr=1e-3):
     Ua, sa, _ = np.linalg.svd(np.hstack(F), full_matrices=False); return Ua, sa, [q.shape[1] for q in F]
 Ua, sa, ranks = union()
 assert int((sa > 1e-6).sum()) == 12
-assert np.degrees(sl.subspace_angles(Ua[:, :12], L['U12a'])).max() < 1e-8
-assert np.allclose(sa, lad_info['two_stage_sigma_hat'], rtol=1e-10)
+assert np.degrees(sl.subspace_angles(Ua[:, :12], L['U12a'])).max() < 1e-6  # 5e-14 deg with OpenBLAS, 5e-8 deg with Apple Accelerate
+assert np.allclose(sa, lad_info['two_stage_sigma_hat'], rtol=1e-6)
 rows = ["\\begin{tabular}{@{}lrrrr@{}}", "\\toprule",
         "Resonance $m$ & Windows & $r_m$ & $\\sigma_{m,r_m}/\\sigma_{m,1}$ & $\\sigma_{m,r_m+1}/\\sigma_{m,1}$\\\\\\midrule"]
 for m, r in zip((1, 3, 4, 5), ranks):

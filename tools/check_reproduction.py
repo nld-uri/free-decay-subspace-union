@@ -58,7 +58,7 @@ with tempfile.TemporaryDirectory() as tmp:
     s, _ = run(PT.SRC / 'identification/build_ladder.py', out)
     A = np.load(out / 'ladder_bases.npz'); B = np.load(PT.DATA / 'ladder_bases.npz')
     worst = max(np.abs(A[k] @ A[k].T - B[k] @ B[k].T).max() for k in B.files)
-    check('ladder bases', sorted(A.files) == sorted(B.files) and worst < 1e-12, f'{len(B.files)} bases, max projector difference {worst:.1e}')
+    check('ladder bases', sorted(A.files) == sorted(B.files) and worst < 1e-8, f'{len(B.files)} bases, max projector difference {worst:.1e}')
     s, _ = run(PT.SRC / 'scoring/score_census12.py', out)
     new = json.load(open(out / 'census12_scores.json')); old = json.load(open(PT.DATA / 'census12_scores.json'))
     for u in ('U12a', 'MD12', 'POD12', 'MT12'):

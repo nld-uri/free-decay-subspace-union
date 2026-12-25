@@ -1,0 +1,70 @@
+chain sweep: rebuilt 48 worst angle deg 1.8e-12
+orthonormality worst 1.5543122344752192e-15
+gko A1_m12          12 res g 0.466  Kig 0.000  Kg 0.807  lev 0.783 MTmodes held 10
+gko A1_R1           12 res g 0.438  Kig 0.000  Kg 0.760  lev 0.808 MTmodes held 10
+gko A1_R2           12 res g 0.465  Kig 0.000  Kg 0.807  lev 0.784 MTmodes held 10
+gko A1_R3           12 res g 0.455  Kig 0.000  Kg 0.769  lev 0.793 MTmodes held 10
+gko A3_Fm           12 res g 0.867  Kig 0.056  Kg 0.999  lev 0.248 MTmodes held 9
+gko A3_R1           12 res g 0.847  Kig 0.056  Kg 0.951  lev 0.283 MTmodes held 9
+gko A3_R2           12 res g 0.855  Kig 0.053  Kg 0.992  lev 0.269 MTmodes held 9
+gko A3_R3           12 res g 0.840  Kig 0.051  Kg 0.971  lev 0.294 MTmodes held 9
+gko P3_F            12 res g 0.000  Kig 0.000  Kg 0.000  lev 1.000 MTmodes held 0
+gko P3_Fm           12 res g 0.726  Kig 0.147  Kg 0.878  lev 0.472 MTmodes held 0
+gko P3_R1           12 res g 0.975  Kig 0.323  Kg 0.959  lev 0.049 MTmodes held 0
+gko P3_R2           12 res g 0.971  Kig 0.334  Kg 0.965  lev 0.058 MTmodes held 0
+gko P3_R3           12 res g 0.924  Kig 0.323  Kg 0.925  lev 0.147 MTmodes held 0
+gko C2_gKg          12 res g 0.000  Kig 0.000  Kg 0.000  lev 1.000 MTmodes held 0
+gko C2_R1           12 res g 0.662  Kig 0.000  Kg 0.910  lev 0.562 MTmodes held 0
+gko C2_R2           12 res g 0.679  Kig 0.000  Kg 0.945  lev 0.539 MTmodes held 0
+gko C2_R3           12 res g 0.670  Kig 0.000  Kg 0.910  lev 0.552 MTmodes held 0
+gko KO_M9F3_g       12 res g 0.097  Kig 0.000  Kg 0.000  lev 0.991 MTmodes held 10
+gko KO_M9F3_Kig     12 res g 0.000  Kig 0.013  Kg 0.000  lev 1.000 MTmodes held 10
+gko KO_M10F2_Kig    12 res g 0.000  Kig 0.026  Kg 0.371  lev 1.000 MTmodes held 11
+gko KO_U12a         12 res g 0.826  Kig 0.041  Kg 0.995  lev 0.318 MTmodes held 9
+gko KO_FP12         12 res g 0.826  Kig 0.041  Kg 0.995  lev 0.317 MTmodes held 9
+lev FG_A3           12 res g 0.000  Kig 0.026  Kg 0.371  lev 1.000 MTmodes held 11
+lev FKg_A3          12 res g 0.318  Kig 0.040  Kg 0.000  lev 0.899 MTmodes held 11
+lev L1_A3_R1        12 res g 0.000  Kig 0.029  Kg 0.377  lev 1.000 MTmodes held 9
+lev PAIR_A3_R1      12 res g 0.000  Kig 0.000  Kg 0.172  lev 1.000 MTmodes held 9
+lev L1_A3_R2        12 res g 0.000  Kig 0.030  Kg 0.389  lev 1.000 MTmodes held 9
+lev PAIR_A3_R2      12 res g 0.000  Kig 0.000  Kg 0.166  lev 1.000 MTmodes held 9
+lev L1_A3_R3        12 res g 0.000  Kig 0.028  Kg 0.341  lev 1.000 MTmodes held 9
+lev PAIR_A3_R3      12 res g 0.000  Kig 0.000  Kg 0.157  lev 1.000 MTmodes held 9
+lev L3_A3_K         12 res g 0.868  Kig 0.047  Kg 0.919  lev 0.247 MTmodes held 9
+lev L3_A3_R1        12 res g 0.868  Kig 0.047  Kg 0.919  lev 0.247 MTmodes held 9
+lev L3_A3_R2        12 res g 0.868  Kig 0.047  Kg 0.919  lev 0.247 MTmodes held 9
+lev L3_A3_R3        12 res g 0.868  Kig 0.047  Kg 0.919  lev 0.247 MTmodes held 9
+lev L2_A3_loc       12 res g 0.000  Kig 0.013  Kg 0.000  lev 1.000 MTmodes held 9
+lev ROT_M9F3        12 res g 0.000  Kig 0.000  Kg 0.000  lev 1.000 MTmodes held 9
+lev ROT_M10F2       12 res g 0.000  Kig 0.000  Kg 0.168  lev 1.000 MTmodes held 10
+lev ROT_KO_M9F3_Kig 12 res g 0.000  Kig 0.013  Kg 0.000  lev 1.000 MTmodes held 10
+lev DOSE_lev090     12 res g 0.316  Kig 0.018  Kg 0.601  lev 0.900 MTmodes held 11
+lev DOSE_lev099     12 res g 0.100  Kig 0.022  Kg 0.431  lev 0.990 MTmodes held 11
+lev DOSE_Kig01      12 res g 0.000  Kig 0.010  Kg 0.164  lev 1.000 MTmodes held 10
+lev L1_P3_n         12 res g 0.000  Kig 0.178  Kg 0.447  lev 1.000 MTmodes held 0
+lev L1_P3_R1        12 res g 0.000  Kig 0.166  Kg 0.425  lev 1.000 MTmodes held 0
+lev L1_C2_R1        12 res g 0.000  Kig 0.000  Kg 0.272  lev 1.000 MTmodes held 0
+lev L1_P3_R2        12 res g 0.000  Kig 0.181  Kg 0.447  lev 1.000 MTmodes held 0
+lev L1_C2_R2        12 res g 0.000  Kig 0.000  Kg 0.278  lev 1.000 MTmodes held 0
+lev L1_P3_R3        12 res g 0.000  Kig 0.177  Kg 0.387  lev 1.000 MTmodes held 0
+lev L1_C2_R3        12 res g 0.000  Kig 0.000  Kg 0.260  lev 1.000 MTmodes held 0
+membrane w [1.     1.6131 1.6131 2.0504 2.3714 2.3714 2.6881 2.6881 3.2012 3.2517
+ 3.2517 3.4894 3.4894 3.8984] Om/w1 1.8500000000000068 cd 1.174
+M1 active M10F2 3.2e-12 M10S2 1.8e-12 MT12 1.4e-12
+M1 nodal M10F2 3.8e-12 M10S2 3.9e-12 MT12 1.4e-12
+M1 M9F2 3.8e-12 M11F2 3.1e-12 MT13 1.4e-12
+   native holds modes1-9 5.4e-14 inside span(1..11,Kig,g) 3.6e-14 g 2.8e-15 Kig 1.7e-15
+   r1 holds modes1-9 3.2e-14 inside span(1..11,Kig,g) 4.4e-14 g 2.6e-15 Kig 1.6e-15
+   r2 holds modes1-9 4.9e-14 inside span(1..11,Kig,g) 3.9e-14 g 2.7e-15 Kig 1.6e-15
+   r3 holds modes1-9 3.9e-14 inside span(1..11,Kig,g) 4.2e-14 g 2.6e-15 Kig 1.7e-15
+   r4 holds modes1-9 5.0e-14 inside span(1..11,Kig,g) 3.8e-14 g 2.8e-15 Kig 1.8e-15
+   r5 holds modes1-9 4.3e-14 inside span(1..11,Kig,g) 4.0e-14 g 2.7e-15 Kig 1.7e-15
+M2 active M10F2 3.2e-12 M10S2 1.8e-12 MT12 1.4e-12
+M2 nodal M10F2 3.8e-12 M10S2 3.9e-12 MT12 1.4e-12
+M2 M9F2 3.8e-12 M11F2 3.1e-12 MT13 1.4e-12
+   native holds modes1-9 5.4e-14 inside span(1..11,Kig,g) 3.6e-14 g 2.8e-15 Kig 1.7e-15
+   r1 holds modes1-9 3.2e-14 inside span(1..11,Kig,g) 4.4e-14 g 2.6e-15 Kig 1.6e-15
+   r2 holds modes1-9 4.9e-14 inside span(1..11,Kig,g) 3.9e-14 g 2.7e-15 Kig 1.6e-15
+   r3 holds modes1-9 3.9e-14 inside span(1..11,Kig,g) 4.2e-14 g 2.6e-15 Kig 1.7e-15
+   r4 holds modes1-9 5.0e-14 inside span(1..11,Kig,g) 3.8e-14 g 2.8e-15 Kig 1.8e-15
+   r5 holds modes1-9 4.3e-14 inside span(1..11,Kig,g) 4.0e-14 g 2.7e-15 Kig 1.7e-15

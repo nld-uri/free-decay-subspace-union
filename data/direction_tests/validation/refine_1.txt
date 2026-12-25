@@ -1,0 +1,4 @@
+M2 FULL 24 6000.0 stored P1 first CH | same step, longer ('CH', -1, 0.24067403060817014) | half step, longer ('P1', 499, nan)
+M2 M9F2 24 6000.0 stored P5 first P1 | same step, longer ('P1', 255, nan) | half step, longer ('P1', 224, nan)
+chain MF3_11 41 301.2 stored P6 first P3 | same step, longer ('P3', 246, nan) | half step, longer ('P6', 238, nan)
+chain POD12 48 1182.5 stored CH first P5 | same step, longer ('P5', 583, nan) | half step, longer ('CH', -1, 0.03693808015690667)

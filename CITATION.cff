@@ -1,8 +1,8 @@
 cff-version: 1.2.0
-message: "If you use this code or these stored results, please cite the article and this archive. Code: MIT (LICENSE). Stored data under data/ and in data.tar.gz: CC BY 4.0 (LICENSE-DATA)."
+message: "If you use this code or these stored results, please cite the article and this archive. Code: MIT (LICENSE). Stored data under data/ and in data.tar.gz and data_directions_ssm.tar.gz: CC BY 4.0 (LICENSE-DATA)."
 type: software
-title: "Missing directions: why reduced models of forced nonlinear structures invent chaos, and how a free decay finds them: code and stored results"
-version: 1.0.0
+title: "Missing directions: spurious chaos in reduced models of forced structures with a local nonlinearity: code and stored results"
+version: 1.1.0
 license: MIT
 doi: 10.5281/zenodo.24237520
 repository-code: "https://github.com/nld-uri/free-decay-subspace-union"
@@ -31,7 +31,7 @@ references:
         given-names: Dalton L.
 preferred-citation:
   type: article
-  title: "Missing directions: why reduced models of forced nonlinear structures invent chaos, and how a free decay finds them"
+  title: "Missing directions: spurious chaos in reduced models of forced structures with a local nonlinearity"
   authors:
     - family-names: Chelidze
       given-names: David

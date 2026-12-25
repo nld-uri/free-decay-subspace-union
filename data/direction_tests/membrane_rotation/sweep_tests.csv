@@ -1,0 +1,3 @@
+case,status,family_effect,size_effect,P12_leader,leader_keeps_strict_fewest_at,n_keeps,T3_MF2_MF3_at_or_below_median,supports_set_by_P,supports_set_by_directions,verdict
+M1,complete,4.571428571428571,0.7272727272727275,MF2 BRso BRfo (tie),,0,P10:1 P11:1 P12:1 P13:1 P14:1 P15:1 P16:1,False,True,set by directions
+M2,complete,2.857142857142857,0.9090909090909087,MF2,10 11,2,P10:1 P11:1 P12:1 P13:1 P14:0 P15:0 P16:1,False,False,mixed

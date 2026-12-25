@@ -1,9 +1,9 @@
 # Missing directions: code and stored results
 
-Code and stored results for D. Chelidze, "Missing directions: why reduced models of forced nonlinear structures invent chaos, and how a free decay finds them," manuscript prepared for *Journal of Sound and Vibration* (2026).
+Code and stored results for D. Chelidze, "Missing directions: spurious chaos in reduced models of forced structures with a local nonlinearity," manuscript prepared for *Journal of Sound and Vibration* (2026).
 Nonlinear Dynamics Laboratory, University of Rhode Island.
 Archive DOI: [10.5281/zenodo.24237520](https://doi.org/10.5281/zenodo.24237520) (reserved, not yet published; the link resolves once the record is published).
-License: code MIT (`LICENSE`); stored data under `data/` and in `data.tar.gz` CC BY 4.0 (`LICENSE-DATA`). Citation: `CITATION.cff`.
+License: code MIT (`LICENSE`); stored data under `data/`, in `data.tar.gz` and in `data_directions_ssm.tar.gz` CC BY 4.0 (`LICENSE-DATA`). Citation: `CITATION.cff`.
 
 ## What the paper shows
 
@@ -13,14 +13,14 @@ the 85 strongly forced records (A >= 50) in which the chain is periodic. These b
 static modal derivative, POD, SOD, Craig-Bampton reduction and static augmentation of both inputs. At 2.05 w1, the most accurate of them on matched
 period-one records invents the most chaos; this does not carry over to the other two frequencies.
 
-The paper tests one explanation: these bases cannot represent the structure's response to its own nonlinear force. That force
+The paper tests one explanation, for structures with one local nonlinearity: these bases cannot represent the structure's response to its own nonlinear force. That force
 always acts in one direction, g = e_29, so the response to it is the one-parameter family (K - lambda I)^-1 g. The family runs
 from the static shape K^-1 g, through the modes of the chain pinned at the spring (reached at the antiresonances), to g and Kg
 at the fast end.
 
 - **Test 1.** Adding the three shapes K^-1 g, g and Kg to nine linear modes (M9F3) gives agreement tau = 0.913, leaves 5
-  spurious aperiodic records (at 1 of 17 amplitudes), keeps 11 of the 12 real ones, matches 90 of 94 full-model bifurcation candidates, and holds at
-  two other forcing frequencies.
+  spurious aperiodic records (at 1 of 17 amplitudes), keeps 11 of the 12 real ones, and matches 90 of 94 full-model bifurcation candidates.
+  At 1.03 w3 it keeps 25 of the 35 real chaotic records, fewer than MD12 (34).
 - **Test 2.** A free decay of the stiffening chain, released in modes chosen from the forced census (target-informed), runs from the pinned limit toward the free one. Windowed characteristic value
   decomposition with a merge returns the union of the two modal sets without knowledge of the spring location (U12a, using linear modes only as tracking references). On noise-free data it ties the basis built from free
   and pinned modes (FP12) and lies 0.07 to 0.10 below M9F3; its agreement degrades from 140 dB signal-to-noise ratio, and it fails at 100 dB.
@@ -28,6 +28,13 @@ at the fast end.
   because almost nothing moves there.
 - **The twist.** The shapes that decide the response type carry about a thousandth of the motion, so a basis can fit the
   response and still mistake its type.
+- **Test 3.** Of the 275 spurious aperiodic states of ten bases, all return to a periodic response when restarted in the full chain.
+  Removing the shapes from a basis brings the failure back; random directions, or the shapes computed for the mirror mass, added to linear
+  modes do not prevent it. Random directions added to POD modes lower the count but lose every real chaotic record. The three-shape
+  basis beats the standard bases at 12 to 16 coordinates (16 is the largest size tested), not at 9 to 11.
+- **Membrane.** The count of a basis there depends on the arbitrary choice within a pair of equal-frequency modes, and at a second
+  forcing frequency the shapes give no advantage.
+- **Spectral submanifolds.** Models computed with SSMTool 2.6 are compared by the same rules (`ssm_comparator`).
 
 Tables, figures, and the macros that print results in the paper and its supplement are produced by this code from the model;
 there are no measured data. A few run settings and rounded bounds are typed in the text. The stored records let every table, macro and figure be regenerated without integration. The census and continuation
@@ -70,6 +77,8 @@ frequency, with stability and an audit of every bifurcation candidate.
 | `src/distributed_probe/` | the distributed-nonlinearity probe cited under Limitations (`dist_systems.py`, `probe_step1.py`, `probe_score.py`; `probe_step2.py` and `probe_step3.py` are the later steps, which its stopping rule did not reach) |
 | `src/stage1_mechanisms/` | Balanced-realization, noise, and stability checks on the 40-DOF chain: balanced realizations (`run_1a_balanced_realization.py`), noise floor and census-independent releases (`run_1b_noise_and_blind.py`), exact multi-branch Floquet stability audit (`run_1c_exact_continuation.py`), and `plot_stage1_summary.py` |
 | `src/stage2_membrane/` | Second-structure (membrane) benchmark (`membrane_common.py`, `run_membrane_benchmark.py`, `calibrate_membrane.py`, `plot_stage2_second_structure.py`) and clamped--clamped FE Euler--Bernoulli beam control (`beam_common.py`, `calibrate_fe_beam.py`, `calibrate_fe_beam_modal.py`) |
+| `src/direction_tests/` | `rerun_records.py` recomputes stored records of the direction tests with the archived engine. `as_run/` holds the scripts of 7-8 December 2026 as they were run, with machine paths and work notes in comments removed; they expect the original workspace (`STUDY_WORKSPACE`, `STAGE2_DIR`, `engine_copy/`) and are kept as a record of the method, not as launchers. `validation/` holds the scripts of the 25 December check (recount, rebuilt bases, fixed-step RK4 rerun), also as run |
+| `src/ssm_comparator/` | spectral-submanifold models: `build_ssm.m` (needs MATLAB and SSMTool 2.6, doi:10.5281/zenodo.13909795, not included), `ssm_model.py`, `ssm_census.py`, `run_tasks.py`, scoring (`score_gko_v2.py`, `summarize_gko_v2.py`) and diagnostics |
 | `src/manuscript/` | macro, table and figure generators (`export_*.py`, `export_stage12_U12.py`, `plot_*.py`, `plot_stage12_U12.py`, `portrait_strobe_check.py`, `check_jacobian_P12.py`), the identity checks (`check_kb_identity.py`, `check_family_members.py`), the TikZ sources of the chain and membrane schematics (`chain_schematic.tex`, `membrane_schematic.tex`), and a reference-ordering tool for the manuscript source (`order_references.py`) |
 | `tools/` | `check_reproduction.py` (headline numbers from the stored records), `verify_manifest.py` (data checksums) |
 | `data/` | small stored inputs and results, in git; the large records are unpacked here from the Zenodo tarball |
@@ -106,10 +115,20 @@ The Zenodo record (10.5281/zenodo.24237520) adds `data.tar.gz` (column 2 = `zeno
 - the full-model census used for the release energy and continuation seeds (`freedecay/*.pkl`);
 - the balanced-realization census (`stage1_mechanisms/census_1a`) and the 2D membrane census (`stage2_membrane/census_M1`, `stage2_membrane/census_M2`).
 
-Unpack it in the repository root and check it:
+New in version 1.1.0:
+
+- `data/direction_tests/` (git): bases, per-record tables and plan files (with their hashes, unedited) of the direction tests (`g_knockout`, `leverage_placebo`), the size
+  comparison (`p_sweep`), the lifted states and doubled durations (`lift_and_duration`), and the membrane rotations, sizes and second frequency
+  (`membrane_rotation`, `p_rule`), and the results of the check of 25 December (`validation`). The hash lists also name work notes that are not included;
+- `data/ssm_comparator/` (git): model coefficients (`models/*.mat`), scores and the plan;
+- `data_directions_ssm.tar.gz` (column 2 = `zenodo2`): the raw records of both, unpacked to `data/direction_tests/raw/` and
+  `data/ssm_comparator/census/`. No table or macro needs it.
+
+Unpack both in the repository root and check them:
 
 ```
 tar -xzf data.tar.gz              # extends data/
+tar -xzf data_directions_ssm.tar.gz
 python tools/verify_manifest.py   # checks every file in MANIFEST.sha256
 ```
 
@@ -130,7 +149,9 @@ below 12.
 | stage | command | time |
 |---|---|---|
 | quick check | `python tools/check_reproduction.py` | 6 s |
-| macros and tables | `python src/manuscript/export_results_U12.py`, then `export_events_U12.py`, `export_swaps_U12.py`, `export_transfer_U12.py`, `export_arc_U12.py`, `export_stage12_U12.py` | 1 s each |
+| macros and tables | `python src/manuscript/export_results_U12.py`, then `export_events_U12.py`, `export_swaps_U12.py`, `export_transfer_U12.py`, `export_arc_U12.py`, `export_stage12_U12.py`, `export_part1_counts_U12.py`, `export_ssm_U12.py`, `export_directions_U12.py`, in this order | 1 s each |
+| recompute direction-test records | `python src/direction_tests/rerun_records.py` | 20 s |
+| recompute SSM records | `python src/ssm_comparator/run_tasks.py UNIT:HISTORY:J1-J2` | varies |
 | portraits and Jacobian check | `python src/manuscript/plot_portraits_U12.py`, then `portrait_strobe_check.py`, `check_jacobian_P12.py` | 2-30 s, 1 s, 10 s |
 | figures | `python src/manuscript/plot_figures_U12.py`, `plot_arc_U12.py`, `plot_stage12_U12.py`; `pdflatex src/manuscript/chain_schematic.tex` and `membrane_schematic.tex` | 30 s, 25 s, 5 s, 2 s each |
 | identity checks | `python src/manuscript/check_kb_identity.py`, `check_family_members.py` | < 1 s |
@@ -180,15 +201,18 @@ with the matching setup script, or copy `data/study` without `results/continuati
 | Table 2 (two- and three-shape ladders) | `tables/arc_ladder.tex` | `export_arc_U12.py` |
 | Fig. 5 (decay record and leverage) | `arc_leverage.pdf` | `plot_arc_U12.py` |
 | Fig. 6 (Test 2) | `arc_test2.pdf` | `plot_arc_U12.py` |
-| Table 3 (event-candidate matching) | `tables/events.tex` | `export_events_U12.py` |
+| Table 3 (tests of directions) | `tables/directions.tex` | `export_directions_U12.py` |
+| Table 4 (size comparison) | `tables/size_sweep.tex` | `export_directions_U12.py` |
+| Table 5 (event-candidate matching) | `tables/events.tex` | `export_events_U12.py` |
 | Fig. 7 (Floquet multipliers of MD12, U12a, M9F3) | `arc_bifurcations.pdf` | `plot_arc_U12.py` |
-| Table 4 (three frequencies) | `tables/arc_freq.tex` | `export_arc_U12.py` |
+| Table 6 (three frequencies) | `tables/arc_freq.tex` | `export_arc_U12.py` |
 | Fig. 8 (three frequencies) | `arc_frequencies.pdf` | `plot_arc_U12.py` |
-| Table 5 (balanced-realization checks) | `tables/br12_census.tex` | `export_stage12_U12.py` |
+| Table 7 (balanced-realization checks) | `tables/br12_census.tex` | `export_stage12_U12.py` |
 | Fig. 9 (mechanistic checks) | `arc_stage1_mechanisms.pdf` | `plot_stage12_U12.py` |
 | Fig. 10 (the membrane) | `membrane_schematic.pdf` | `membrane_schematic.tex` |
-| Table 6 (stable-P1 agreement at the two further frequencies) | `tables/partb_stability.tex` | `export_part1_counts_U12.py` |
-| Table 7 (2D membrane census) | `tables/stage2_census.tex` | `export_stage12_U12.py` |
+| Table 8 (stable-P1 agreement at the two further frequencies) | `tables/partb_stability.tex` | `export_part1_counts_U12.py` |
+| Table 9 (SSM models) | `tables/ssm_census.tex` | `export_ssm_U12.py` |
+| Table 10 (2D membrane census) | `tables/stage2_census.tex` | `export_stage12_U12.py` |
 | Tables A.1 and A.2 (notation) | typed in the manuscript | none |
 | Fig. 11 (2D membrane results) | `arc_stage2_structure.pdf` | `plot_stage12_U12.py` |
 | supplement figures | `system_and_workflow.pdf`, `singular_values.pdf`, `census_P12.pdf`, `period_one_errors.pdf`, `ladder_tau.pdf`, `second_release.pdf`, `continued_stability.pdf` | `plot_figures_U12.py` |
@@ -197,6 +221,11 @@ with the matching setup script, or copy `data/study` without `results/continuati
 | supplement tables | `tables/pinned_residuals.tex`, `force_representation.tex` | `export_arc_U12.py` |
 | supplement tables | `tables/swaps.tex` | `export_swaps_U12.py` |
 | supplement tables | `tables/transfer_probe.tex`, `transfer_hist.tex` | `export_transfer_U12.py` |
+| supplement Tables S14-S16 | `tables/membrane_rotation.tex`, `membrane_sizes.tex`, `membrane_heldout.tex` | `export_directions_U12.py` |
+| numbers in the text (version 1.1.0) | `directions_macros.tex`, `ssm_macros.tex` | `export_directions_U12.py`, `export_ssm_U12.py` |
 | numbers in the text | `results_macros.tex`, `events_macros.tex`, `swaps_macros.tex`, `transfer_macros.tex`, `arc_macros.tex`, `stage12_macros.tex`, `part1_macros.tex`, `portraits_macros.tex`, `jacobian_macros.tex` | `export_results_U12.py`, `export_events_U12.py`, `export_swaps_U12.py`, `export_transfer_U12.py`, `export_arc_U12.py`, `export_stage12_U12.py`, `export_part1_counts_U12.py`, `portrait_strobe_check.py`, `check_jacobian_P12.py` |
 
 All of these are written to `OUTPUT_ROOT/manuscript/`.
+
+The stored results were computed with NumPy built on OpenBLAS. With Apple Accelerate the regenerated tables and macros are the same except
+`\JacobianNormErr`, a roundoff-level check value (1.1e-9 instead of 6.1e-10).

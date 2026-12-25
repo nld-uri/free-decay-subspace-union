@@ -1,6 +1,6 @@
 The stored data of this archive are licensed under the Creative Commons Attribution
 4.0 International license (CC BY 4.0). This covers every file under data/ and every
-file in data.tar.gz: bases, identified shapes, free-decay and census records,
+file in data.tar.gz and data_directions_ssm.tar.gz: bases, identified shapes, free-decay and census records,
 continuation and event-audit records, protocol and declaration documents, and scores.
 The code is licensed separately under the MIT license (LICENSE).
 

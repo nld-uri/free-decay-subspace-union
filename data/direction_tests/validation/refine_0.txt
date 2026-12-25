@@ -1,0 +1,4 @@
+M2 M10F2__r1 24 6000.0 stored CH first P1 | same step, longer ('P1', 402, nan) | half step, longer ('P1', 397, nan)
+M1 M10F2__native 22 3520.8 stored P1 first CH | same step, longer ('CH', -1, 0.23504387806281538) | half step, longer ('CH', -1, 0.2380362396334517)
+chain POD13 47 972.6 stored P3 first P1 | same step, longer ('P1', 266, nan) | half step, longer ('P3', 385, nan)
+chain U11 38 167.6 stored P1 first P2 | same step, longer ('P2', 204, nan) | half step, longer ('P1', 241, nan)

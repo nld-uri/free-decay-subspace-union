@@ -1,0 +1,3 @@
+M2 M10F2__r5 24 6000.0 stored P1 first P5 | same step, longer ('P1', 1296, nan) | half step, longer ('P1', 1092, nan)
+chain U11 34 76.7 stored P1 first P3 | same step, longer ('P1', 572, nan) | half step, longer ('P1', 572, nan)
+chain MF3_11 42 366.2 stored P4 first P2 | same step, longer ('P2', 218, nan) | half step, longer ('P4', 239, nan)

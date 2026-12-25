@@ -1,0 +1,23 @@
+case,family,P_pred,lower,at,upper,run_sizes,adequacy,hit,note,persistence_scored_sizes,persistence_correct
+M1,MT,36,33,full,full,33,33:N,True,,0,0
+M1,MF3,34,31,34,full,31 34,31:A 34:A,False,conservative miss (adequate at lower),0,0
+M1,MF2,35,33,35,full,33 35,33:A 35:A,False,conservative miss (adequate at lower),0,0
+M1,MS2,35,33,35,full,33 35,33:N 35:A,True,,0,0
+M1,MD,36,34,full,full,34,34:N,True,,0,0
+M1,FP,36,12,full,full,12,12:N,True,,1,1
+M1,CB,36,34,full,full,34,34:N,True,,0,0
+M1,BRso,not reached,19,21,,19 21,19:N 21:N,True,A1: hit if inadequate at both,0,0
+M1,BRfo,31,29,31,33,29 31 33,29:A 31:A 33:A,False,conservative miss (adequate at lower),0,0
+M1,U,25,23,25,27,23 25 27,23:A 25:A 27:A,False,conservative miss (adequate at lower),0,0
+M1,POD,23,21,23,25,21 23 25,21:A 23:A 25:A,False,conservative miss (adequate at lower),0,0
+M2,MT,36,33,full,full,33,33:A,False,conservative miss (adequate at lower),0,0
+M2,MF3,34,31,34,full,31 34,31:A 34:A,False,conservative miss (adequate at lower),0,0
+M2,MF2,35,33,35,full,33 35,33:A 35:A,False,conservative miss (adequate at lower),2,2
+M2,MS2,35,33,35,full,33 35,33:A 35:A,False,conservative miss (adequate at lower),0,0
+M2,MD,36,34,full,full,34,34:A,False,conservative miss (adequate at lower),0,0
+M2,FP,36,12,full,full,12,12:A,False,conservative miss (adequate at lower),1,0
+M2,CB,36,34,full,full,34,34:A,False,conservative miss (adequate at lower),0,0
+M2,BRso,26,24,26,28,24 26 28,24:N 26:A 28:A,True,,0,0
+M2,BRfo,32,30,32,34,30 32 34,30:N 32:A 34:A,True,,3,2
+M2,U,33,31,33,35,31 33 35,31:A 33:A 35:A,False,conservative miss (adequate at lower),0,0
+M2,POD,28,26,28,30,26 28 30,26:A 28:A 30:A,False,conservative miss (adequate at lower),0,0

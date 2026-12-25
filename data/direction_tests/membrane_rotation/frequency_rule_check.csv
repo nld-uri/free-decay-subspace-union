@@ -1,0 +1,4 @@
+candidate,Om,nearest_combination,rel_dev,combination_resonance,n_hi_amps,full_periodic_hi,full_aperiodic_hi,n_distinct_types_hi,types_hi,admissible_rule_a,selected_rule_b,tie_on_periodic_count
+Om_185w1,1.8500000000000068,w1+w8,0.00322360655144222,True,12,10,2,4,CH P1 P3 UND,False,False,
+Om_205w1,2.050000000000007,w4+w4,0.00018533597400696039,True,12,10,2,3,CH P1 P3,False,False,
+Om_110w7,2.9568799213356365,w8+w9,0.0041478483248047005,True,12,11,1,2,CH P1,False,False,

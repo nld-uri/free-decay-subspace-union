@@ -31,6 +31,8 @@ SOD = DATA / 'sod_comparator'          # SOD and exchange bases, their census, t
 APRIORI = DATA / 'apriori_comparator'  # bases built from the model (three shapes, FP12, CB12, M10S2, M10U2), census, transfer, continuation
 PROBE = DATA / 'distributed_probe'     # distributed-nonlinearity probe records
 STAGE1 = DATA / 'stage1_mechanisms'    # Stage 1 mechanisms (balanced realization BR12, noise/blind, exact stability)
+DIRECTIONS = DATA / 'direction_tests'  # direction, size, lift and membrane-rotation tests of 7-8 Dec 2026
+SSM = DATA / 'ssm_comparator'          # spectral-submanifold models (SSMTool 2.6): coefficients, scores, census
 STAGE2 = DATA / 'stage2_membrane'      # Stage 2 second-structure benchmark (2D FE membrane M1/M2 & FE beam probe)
 
 
@@ -55,6 +57,8 @@ def _legacy():
         (('distributed_probe_2026-11-17',), PROBE),
         (('stage1_mechanisms_2026-12-06',), STAGE1),
         (('stage2_fe_beam_2026-12-06',), STAGE2),
+        (('part2_compute_2026-12-07',), DIRECTIONS),
+        (('ssm_comparator_2026-12-24',), SSM),
         (('code_archive_v1', 'data'), DATA),
         (('code_archive_v1', 'src'), SRC),
         (('manuscript_U12_2026-11-14',), OUT / 'manuscript'),
@@ -62,7 +66,7 @@ def _legacy():
 
 
 _WHOLE = ('sod_comparator_2026-11-15', 'apriori_comparator_2026-11-16', 'distributed_probe_2026-11-17',
-          'stage1_mechanisms_2026-12-06', 'stage2_fe_beam_2026-12-06')
+          'stage1_mechanisms_2026-12-06', 'stage2_fe_beam_2026-12-06', 'part2_compute_2026-12-07', 'ssm_comparator_2026-12-24')
 
 
 class _Workspace:

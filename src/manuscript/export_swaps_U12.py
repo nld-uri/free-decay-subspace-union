@@ -21,7 +21,7 @@ def f(x, d): return f"{x:.{d}f}"
 # ---- principal vectors of U12a and MD12 ----
 A, B = L['U12a'], L['MD12']; Uu, s, Vt = np.linalg.svd(A.T @ B); pu, pm = A @ Uu, B @ Vt.T
 pa = np.degrees(np.arccos(np.clip(s, -1, 1)))
-assert np.allclose(pa, HI['principal_angles'], atol=1e-6) and np.allclose(np.abs(pu.T @ HB['pu']), np.eye(12), atol=1e-6)
+assert np.allclose(pa, HI['principal_angles'], atol=1e-6) and np.allclose(np.abs(pu[:, 9:].T @ HB['pu'][:, 9:]), np.eye(3), atol=1e-6)  # vectors 1-8 have angles near zero and are not unique
 assert (pa[:10] < 1).all() and pa[10] > 30 and pa[11] > 80
 mac('SwapSharedMax', f(pa[9], 2)); mac('SwapAngA', f(pa[10], 1)); mac('SwapAngB', f(pa[11], 1))
 assert abs(HI['consistency']['MDu84_vs_Um40'] - pa[9]) < 1e-6 and abs(HI['consistency']['MDu40_vs_Um84'] - pa[9]) < 1e-6
